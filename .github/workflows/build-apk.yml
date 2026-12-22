@@ -26,10 +26,16 @@ jobs:
       - name: Initialize Capacitor & Add Android
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap init "World Flag Master" "com.usman.worldflagmaster" --web-dir www
           npx cap add android
           npx cap sync android
+
+      - name: Generate Custom App Icon
+        run: |
+          mkdir -p assets
+          if [ -f "icon.png" ]; then cp icon.png assets/icon.png; fi
+          npx capacitor-assets generate --android
 
       - name: Build Debug APK
         working-directory: android
