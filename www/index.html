@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060c1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>World Flag &amp; Fact Master — Usman</title>
+<style>
+:root {
+  --bg-deep: #050a18;
+  --bg-mid: #0c1733;
+  --surface: rgba(17, 28, 56, 0.78);
+  --surface-strong: rgba(20, 34, 68, 0.92);
+  --border-glass: rgba(148, 197, 255, 0.18);
+  --border-bright: rgba(125, 211, 252, 0.36);
+  --gold: #f5c451;
+  --gold-deep: #b88214;
+  --cyan: #38bdf8;
+  --cyan-deep: #0284c7;
+  --emerald: #10b981;
+  --emerald-deep: #047857;
+  --coral: #f43f5e;
+  --coral-deep: #be123c;
+  --amber: #f59e0b;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 13px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  background: radial-gradient(circle at 50% 15%, #12244d 0%, #070f24 55%, #040814 100%);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 3D Background Canvas */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* Splash Screen */
+#splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #132859 0%, #070e23 58%, #030712 100%);
+  perspective: 1200px;
+  transition: opacity 0.55s var(--spring), transform 0.55s var(--spring);
+  cursor: pointer;
+}
+#splash-screen.fade-out {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.splash-orb {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  animation: splashFloat 2.4s ease-in-out infinite;
+}
+
+.splash-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.25), inset 0 0 24px rgba(245, 196, 81, 0.16);
+  transform: rotateX(64deg) rotateZ(0deg);
+  animation: orbitSpin 5s linear infinite;
+}
+.splash-ring.ring-2 {
+  inset: 12px;
+  border-color: rgba(245, 196, 81, 0.45);
+  transform: rotateX(64deg) rotateY(48deg);
+  animation: orbitSpinRev 4s linear infinite;
+}
+
+.usman-logo-3d {
+  position: relative;
+  font-size: 3.1rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #fff7d6 0%, #f5c451 32%, #38bdf8 68%, #e0f2fe 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 #8a5e08)
+          drop-shadow(0 4px 0 #5e3d05)
+          drop-shadow(0 6px 0 #0b4a6f)
+          drop-shadow(0 14px 24px rgba(0, 0, 0, 0.72));
+  animation: shimmerFlow 2.2s linear infinite, logoPop 0.8s var(--bounce) both;
+}
+
+.splash-sub {
+  margin-top: 22px;
+  font-size: 0.78rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  opacity: 0.9;
+  font-weight: 700;
+}
+
+.splash-loader {
+  margin-top: 26px;
+  width: 170px;
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+}
+.splash-loader-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--gold), var(--cyan));
+  box-shadow: 0 0 12px var(--cyan);
+  animation: splashFill 1.5s var(--spring) forwards;
+}
+
+@keyframes splashFill { from { width: 0%; } to { width: 100%; } }
+@keyframes shimmerFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes logoPop { 0% { opacity: 0; transform: translateZ(-120px) scale(0.75); } 100% { opacity: 1; transform: translateZ(0) scale(1); } }
+@keyframes splashFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes orbitSpin { from { transform: rotateX(66deg) rotateZ(0deg); } to { transform: rotateX(66deg) rotateZ(360deg); } }
+@keyframes orbitSpinRev { from { transform: rotateX(66deg) rotateY(48deg) rotateZ(360deg); } to { transform: rotateX(66deg) rotateY(48deg) rotateZ(0deg); } }
+
+/* App Shell */
+.app-shell {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 468px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+  perspective: 1200px;
+}
+
+/* Top Header */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px 12px;
+  flex-shrink: 0;
+}
+
+.brand-pill {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-emblem {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #1d3a70, #0c1b3d);
+  border: 1px solid rgba(245, 196, 81, 0.45);
+  box-shadow: 0 4px 0 #071026, 0 8px 18px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: var(--gold);
+  text-shadow: 0 2px 6px rgba(245,196,81,0.4);
+}
+
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.brand-name {
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.brand-by {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tactile 3D Icon Button */
+.btn-3d-icon {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border-glass);
+  background: linear-gradient(180deg, rgba(35, 56, 102, 0.92) 0%, rgba(18, 31, 61, 0.95) 100%);
+  color: var(--text-main);
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #091227, 0 8px 16px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.22);
+  transition: transform 0.12s var(--spring), box-shadow 0.12s var(--spring), border-color 0.2s;
+}
+.btn-3d-icon:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #091227, 0 3px 8px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.btn-3d-icon.muted {
+  color: var(--text-dim);
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+/* Views */
+.view {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  animation: viewEnter 0.35s var(--spring) both;
+}
+.view.active {
+  display: flex;
+}
+@keyframes viewEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Glassmorphic 3D Panel */
+.panel-3d {
+  background: linear-gradient(165deg, rgba(24, 41, 82, 0.84) 0%, rgba(12, 22, 46, 0.9) 100%);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-xl);
+  padding: 14px;
+  box-shadow:
+    0 6px 0 rgba(5, 11, 26, 0.9),
+    0 16px 34px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Hero Stats Strip */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.stat-tile {
+  background: linear-gradient(180deg, rgba(28, 48, 94, 0.72), rgba(13, 24, 51, 0.88));
+  border: 1px solid rgba(148, 197, 255, 0.16);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+  box-shadow: 0 4px 0 #081024, inset 0 1px 0 rgba(255,255,255,0.14);
+}
+.stat-val {
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.1;
+}
+.stat-val.gold { color: var(--gold); }
+.stat-val.cyan { color: var(--cyan); }
+.stat-val.emerald { color: var(--emerald); }
+.stat-lbl {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Section Label */
+.sec-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  margin: 2px 0 8px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Segmented 3D Pill Selector */
+.seg-row {
+  display: grid;
+  gap: 7px;
+}
+.seg-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.seg-row.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+.seg-btn {
+  min-height: 46px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 197, 255, 0.16);
+  background: linear-gradient(180deg, rgba(26, 44, 85, 0.78), rgba(14, 25, 52, 0.92));
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 4px 0 #070e21, inset 0 1px 0 rgba(255,255,255,0.12);
+  transition: transform 0.12s var(--spring), box-shadow 0.12s, background 0.2s, color 0.2s, border-color 0.2s;
+}
+.seg-btn small {
+  font-size: 0.62rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.seg-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #070e21;
+}
+.seg-btn.active {
+  background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+  border-color: rgba(186, 230, 253, 0.7);
+  color: #fff;
+  box-shadow: 0 4px 0 #082f49, 0 0 18px rgba(56, 189, 248, 0.36), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.seg-btn.active.gold-active {
+  background: linear-gradient(180deg, #f5c451 0%, #c88a12 100%);
+  border-color: rgba(254, 243, 199, 0.8);
+  color: #1e1302;
+  box-shadow: 0 4px 0 #784d06, 0 0 18px rgba(245, 196, 81, 0.35), inset 0 1px 0 rgba(255,255,255,0.55);
+}
+
+/* Mode Launch Cards (Physical 3D Raised Tiles) */
+.mode-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mode-card {
+  width: 100%;
+  min-height: 68px;
+  padding: 13px 15px;
+  border-radius: 17px;
+  border: 1px solid rgba(148, 197, 255, 0.24);
+  background: linear-gradient(135deg, rgba(31, 56, 110, 0.9) 0%, rgba(16, 30, 63, 0.96) 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 6px 0 #081229,
+    0 12px 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 0.14s var(--spring), box-shadow 0.14s var(--spring), border-color 0.2s;
+}
+.mode-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255,255,255,0.12) 0%, transparent 45%);
+  pointer-events: none;
+}
+.mode-card:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #081229, 0 5px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.mode-card.m-flag { border-color: rgba(56, 189, 248, 0.42); }
+.mode-card.m-cap  { border-color: rgba(245, 196, 81, 0.42); }
+.mode-card.m-hl   { border-color: rgba(16, 185, 129, 0.42); }
+
+.mode-ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.35), 0 4px 10px rgba(0,0,0,0.35);
+}
+.m-flag .mode-ico { background: linear-gradient(145deg, #38bdf8, #0369a1); }
+.m-cap  .mode-ico { background: linear-gradient(145deg, #f5c451, #b45309); }
+.m-hl   .mode-ico { background: linear-gradient(145deg, #34d399, #047857); }
+
+.mode-info { flex: 1; min-width: 0; }
+.mode-title {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.mode-desc {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.mode-arrow {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--cyan);
+  opacity: 0.85;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  margin-top: auto;
+  padding-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  min-height: 54px;
+  border-radius: 15px;
+  border: 1px solid var(--border-glass);
+  background: linear-gradient(180deg, rgba(25, 42, 82, 0.86), rgba(13, 23, 48, 0.94));
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #070e21, inset 0 1px 0 rgba(255,255,255,0.14);
+  transition: transform 0.12s, box-shadow 0.12s, color 0.2s, border-color 0.2s;
+}
+.nav-btn span.nav-ico { font-size: 1.15rem; line-height: 1; }
+.nav-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #070e21; }
+.nav-btn.active {
+  color: #fff;
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(180deg, rgba(20, 78, 134, 0.92), rgba(11, 41, 78, 0.96));
+  box-shadow: 0 4px 0 #071b36, 0 0 16px rgba(56, 189, 248, 0.26), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+/* Trademark Footer */
+.trademark-footer {
+  text-align: center;
+  padding: 6px 0 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(148, 163, 184, 0.72);
+}
+.trademark-footer span {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: rgba(15, 27, 56, 0.65);
+  border: 1px solid rgba(245, 196, 81, 0.22);
+  color: rgba(245, 196, 81, 0.88);
+}
+
+/* ==================== GAMEPLAY HUD ==================== */
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hud-pill {
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgba(16, 29, 60, 0.9);
+  border: 1px solid var(--border-glass);
+  box-shadow: 0 3px 0 #070e20, inset 0 1px 0 rgba(255,255,255,0.14);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-score { color: var(--gold); }
+.hud-combo {
+  color: #38bdf8;
+  transition: transform 0.2s var(--bounce);
+}
+.hud-combo.pop { transform: scale(1.22); }
+
+/* 3D Glowing Hearts */
+.hearts-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.heart-3d {
+  font-size: 1.15rem;
+  color: #f43f5e;
+  filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.75)) drop-shadow(0 2px 0 #881337);
+  transition: transform 0.3s var(--bounce), opacity 0.3s, filter 0.3s;
+}
+.heart-3d.lost {
+  opacity: 0.22;
+  transform: scale(0.75);
+  filter: grayscale(1);
+}
+
+/* 3D Beveled Progress / Timer Bar */
+.timer-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 99px;
+  background: rgba(8, 16, 36, 0.9);
+  border: 1px solid rgba(148, 197, 255, 0.22);
+  box-shadow: inset 0 3px 6px rgba(0,0,0,0.7), 0 2px 0 rgba(255,255,255,0.06);
+  overflow: hidden;
+  padding: 2px;
+}
+.timer-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #06b6d4, #38bdf8, #818cf8);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7), inset 0 1px 1px rgba(255,255,255,0.55);
+  transition: width 0.12s linear, background 0.3s;
+}
+.timer-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); box-shadow: 0 0 12px rgba(245, 158, 11, 0.75); }
+.timer-fill.danger { background: linear-gradient(90deg, #f43f5e, #fb7185); box-shadow: 0 0 14px rgba(244, 63, 94, 0.85); }
+
+/* ==================== 3D INTERACTIVE FLAG STAGE ==================== */
+.stage-3d {
+  perspective: 1200px;
+  width: 100%;
+  margin: 2px 0;
+}
+
+.flip-card {
+  position: relative;
+  width: 100%;
+  min-height: 244px;
+  transform-style: preserve-3d;
+  transition: transform 0.68s var(--spring);
+  will-change: transform;
+}
+.flip-card.tilted {
+  transform: rotateX(4deg) rotateY(-4deg);
+}
+.flip-card.flipped {
+  transform: rotateY(180deg);
+}
+.flip-card.enter-spin {
+  animation: cardSpinIn 0.45s var(--spring) both;
+}
+@keyframes cardSpinIn {
+  0% { opacity: 0; transform: rotateY(-55deg) scale(0.9); }
+  100% { opacity: 1; transform: rotateX(4deg) rotateY(-4deg) scale(1); }
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(155deg, rgba(27, 47, 94, 0.92) 0%, rgba(12, 22, 48, 0.96) 100%);
+  border: 1.5px solid rgba(125, 211, 252, 0.32);
+  box-shadow:
+    0 10px 0 rgba(5, 11, 27, 0.95),
+    0 22px 44px rgba(0, 0, 0, 0.62),
+    0 0 32px rgba(56, 189, 248, 0.16),
+    inset 0 1px 1px rgba(255, 255, 255, 0.26);
+  overflow: hidden;
+}
+
+.card-face.correct-glow {
+  border-color: rgba(52, 211, 153, 0.85);
+  box-shadow: 0 10px 0 #043324, 0 22px 44px rgba(0,0,0,0.6), 0 0 38px rgba(16, 185, 129, 0.45);
+}
+.card-face.wrong-glow {
+  border-color: rgba(251, 113, 133, 0.85);
+  box-shadow: 0 10px 0 #4c0519, 0 22px 44px rgba(0,0,0,0.6), 0 0 38px rgba(244, 63, 94, 0.45);
+}
+
+.card-front::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 34%, transparent 52%);
+  pointer-events: none;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  justify-content: space-between;
+  align-items: stretch;
+  text-align: left;
+  background: linear-gradient(160deg, rgba(19, 36, 74, 0.97) 0%, rgba(9, 17, 38, 0.99) 100%);
+  border-color: rgba(245, 196, 81, 0.5);
+  box-shadow:
+    0 10px 0 rgba(5, 11, 27, 0.95),
+    0 22px 44px rgba(0, 0, 0, 0.65),
+    0 0 34px rgba(245, 196, 81, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+}
+
+/* Flag Frame with Metallic Border & Specular Sheen */
+.flag-frame {
+  position: relative;
+  width: 248px;
+  max-width: 84%;
+  aspect-ratio: 3 / 2;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b1630;
+  border: 2.5px solid rgba(245, 196, 81, 0.58);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.62),
+    0 0 22px rgba(56, 189, 248, 0.24),
+    inset 0 0 0 1px rgba(255,255,255,0.3);
+  transform: translateZ(26px);
+}
+.flag-frame.small {
+  width: 122px;
+  border-radius: 10px;
+  border-width: 2px;
+}
+.flag-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.flag-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(128deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.06) 36%, transparent 54%, rgba(255,255,255,0.08) 100%);
+  pointer-events: none;
+}
+
+/* Offline 3D IOC Crest Fallback */
+.ioc-crest-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 25%, #234688 0%, #0e1e42 65%, #071026 100%);
+  color: var(--gold);
+  padding: 8px;
+  text-align: center;
+}
+.ioc-crest-code {
+  font-size: 1.75rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-shadow: 0 3px 0 #071026, 0 0 14px rgba(245,196,81,0.45);
+}
+.ioc-crest-sub {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #93c5fd;
+  margin-top: 2px;
+}
+
+.stage-prompt {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #bae6fd;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.capital-hero-name {
+  margin-top: 10px;
+  font-size: 1.32rem;
+  font-weight: 900;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 3px 10px rgba(0,0,0,0.55);
+  line-height: 1.15;
+}
+.capital-hero-region {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+/* Fact Drop Back Face */
+.fact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(148, 197, 255, 0.16);
+  padding-bottom: 8px;
+}
+.fact-badge {
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+.fact-badge.win { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+.fact-badge.lose { background: rgba(244, 63, 94, 0.22); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.45); }
+
+.fact-country {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 8px 0;
+}
+.fact-item {
+  background: rgba(11, 21, 45, 0.72);
+  border: 1px solid rgba(148, 197, 255, 0.12);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+.fact-item.wide { grid-column: span 2; }
+.fact-k {
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+}
+.fact-v {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+/* Tactile 3D Answer Buttons */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+.btn-3d-option {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 15px;
+  border-radius: 15px;
+  border: 1px solid rgba(148, 197, 255, 0.26);
+  background: linear-gradient(180deg, rgba(34, 58, 108, 0.94) 0%, rgba(19, 34, 69, 0.98) 100%);
+  color: #f8fafc;
+  font-size: 0.94rem;
+  font-weight: 800;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow:
+    0 5px 0 #09132b,
+    0 10px 18px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: transform 0.1s var(--spring), box-shadow 0.1s var(--spring), background 0.2s, border-color 0.2s;
+}
+.btn-3d-option:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #09132b, 0 3px 8px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.btn-3d-option:disabled { cursor: default; }
+
+.opt-key {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(8, 17, 38, 0.65);
+  border: 1px solid rgba(148, 197, 255, 0.22);
+  color: var(--cyan);
+  font-size: 0.74rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.opt-txt { flex: 1; line-height: 1.2; }
+
+.btn-3d-option.correct {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  border-color: #6ee7b7;
+  color: #fff;
+  box-shadow: 0 5px 0 #064e3b, 0 0 22px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.btn-3d-option.correct .opt-key { background: rgba(4, 78, 59, 0.55); color: #fff; border-color: rgba(255,255,255,0.4); }
+
+.btn-3d-option.wrong {
+  background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
+  border-color: #fda4af;
+  color: #fff;
+  box-shadow: 0 5px 0 #881337, 0 0 22px rgba(244, 63, 94, 0.5), inset 0 1px 0 rgba(255,255,255,0.4);
+  animation: shakeX 0.34s ease;
+}
+.btn-3d-option.wrong .opt-key { background: rgba(136, 19, 55, 0.55); color: #fff; border-color: rgba(255,255,255,0.4); }
+
+@keyframes shakeX {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+/* Primary 3D Action Button */
+.btn-3d-primary {
+  width: 100%;
+  min-height: 54px;
+  padding: 13px 18px;
+  border-radius: 15px;
+  border: 1px solid rgba(254, 243, 199, 0.65);
+  background: linear-gradient(180deg, #f5c451 0%, #d49415 100%);
+  color: #1c1203;
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #7a4e05, 0 12px 24px rgba(245, 196, 81, 0.25), inset 0 1px 0 rgba(255,255,255,0.65);
+  transition: transform 0.12s var(--spring), box-shadow 0.12s;
+}
+.btn-3d-primary:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #7a4e05, 0 4px 10px rgba(245, 196, 81, 0.2);
+}
+
+.btn-3d-secondary {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border-radius: 15px;
+  border: 1px solid var(--border-bright);
+  background: linear-gradient(180deg, rgba(31, 56, 108, 0.92), rgba(16, 30, 62, 0.96));
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #071024, inset 0 1px 0 rgba(255,255,255,0.22);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.btn-3d-secondary:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #071024;
+}
+
+.btn-3d-danger {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border-radius: 15px;
+  border: 1px solid rgba(253, 164, 175, 0.55);
+  background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #4c0519, inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.btn-3d-danger:active { transform: translateY(4px); box-shadow: 0 1px 0 #4c0519; }
+
+/* ==================== HIGHER OR LOWER 3D ARENA ==================== */
+.hl-metric-banner {
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.16));
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  box-shadow: 0 4px 0 #061428;
+}
+.hl-metric-k {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #93c5fd;
+}
+.hl-metric-v {
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
+.hl-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  perspective: 1200px;
+  position: relative;
+  margin: 4px 0;
+}
+
+.hl-card {
+  min-height: 256px;
+  padding: 14px 10px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(148, 197, 255, 0.32);
+  background: linear-gradient(160deg, rgba(28, 50, 98, 0.94) 0%, rgba(13, 24, 52, 0.98) 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 8px 0 #071024,
+    0 18px 34px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  transition: transform 0.22s var(--spring), box-shadow 0.2s, border-color 0.2s;
+}
+.hl-card.left-angle { transform: rotateY(8deg); }
+.hl-card.right-angle { transform: rotateY(-8deg); }
+.hl-card:active:not(:disabled) { transform: rotateY(0deg) translateY(4px) scale(0.98); box-shadow: 0 3px 0 #071024; }
+.hl-card.correct {
+  border-color: #6ee7b7;
+  background: linear-gradient(160deg, rgba(16, 185, 129, 0.34), rgba(6, 78, 59, 0.92));
+  box-shadow: 0 8px 0 #043324, 0 0 28px rgba(16, 185, 129, 0.45);
+  transform: rotateY(0deg) scale(1.02);
+}
+.hl-card.wrong {
+  border-color: #fda4af;
+  background: linear-gradient(160deg, rgba(244, 63, 94, 0.3), rgba(76, 5, 25, 0.92));
+  box-shadow: 0 8px 0 #3f0515, 0 0 26px rgba(244, 63, 94, 0.42);
+  transform: rotateY(0deg) scale(0.97);
+}
+.hl-card.dim { opacity: 0.72; transform: rotateY(0deg) scale(0.96); }
+
+.hl-flag {
+  width: 100%;
+  max-width: 146px;
+  aspect-ratio: 3 / 2;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 2px solid rgba(245, 196, 81, 0.52);
+  position: relative;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.5);
+}
+.hl-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.hl-name {
+  font-size: 0.96rem;
+  font-weight: 900;
+  line-height: 1.18;
+  margin-top: 8px;
+}
+.hl-reg {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 2px;
+}
+.hl-stat-box {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 6px;
+  border-radius: 11px;
+  background: rgba(7, 15, 34, 0.78);
+  border: 1px solid rgba(148, 197, 255, 0.18);
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: var(--cyan);
+}
+.hl-stat-box.revealed { color: var(--gold); border-color: rgba(245, 196, 81, 0.45); }
+
+.vs-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) translateZ(40px);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f5c451, #b45309);
+  color: #1c1102;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fef3c7;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.7), 0 0 18px rgba(245,196,81,0.5);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ==================== PASSPORT STAMP ALBUM ==================== */
+.album-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--border-bright);
+  background: rgba(8, 16, 36, 0.86);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  outline: none;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+}
+.search-input::placeholder { color: var(--text-dim); }
+.search-input:focus { border-color: var(--cyan); box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), 0 0 0 2px rgba(56, 189, 248, 0.25); }
+
+.chip-scroll {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.chip-scroll::-webkit-scrollbar { display: none; }
+
+.filter-chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border-glass);
+  background: rgba(18, 32, 66, 0.85);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.filter-chip.active {
+  background: linear-gradient(180deg, #0ea5e9, #0369a1);
+  color: #fff;
+  border-color: rgba(186, 230, 253, 0.6);
+}
+
+.passport-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  padding-bottom: 6px;
+}
+
+.stamp-card {
+  position: relative;
+  min-height: 112px;
+  padding: 9px 7px;
+  border-radius: 15px;
+  border: 1.5px solid rgba(148, 163, 184, 0.16);
+  background: linear-gradient(160deg, rgba(16, 27, 54, 0.75), rgba(8, 14, 30, 0.92));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #050b19, inset 0 1px 0 rgba(255,255,255,0.08);
+  transition: transform 0.14s var(--spring), box-shadow 0.14s;
+}
+.stamp-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #050b19; }
+
+.stamp-card.unlocked {
+  border-color: rgba(245, 196, 81, 0.65);
+  background: linear-gradient(155deg, rgba(48, 41, 20, 0.42) 0%, rgba(19, 36, 74, 0.94) 55%, rgba(12, 24, 52, 0.98) 100%);
+  box-shadow:
+    0 5px 0 #091229,
+    0 0 18px rgba(245, 196, 81, 0.18),
+    inset 0 1px 1px rgba(254, 243, 199, 0.35);
+}
+.stamp-card.unlocked::after {
+  content: "★";
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 0.68rem;
+  color: var(--gold);
+  text-shadow: 0 0 8px rgba(245,196,81,0.8);
+}
+
+.stamp-mini-flag {
+  width: 58px;
+  height: 39px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid rgba(245, 196, 81, 0.55);
+  background: #0a142c;
+  position: relative;
+}
+.stamp-mini-flag img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stamp-locked-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(148, 163, 184, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+.stamp-name {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #f1f5f9;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.stamp-card.locked .stamp-name { color: var(--text-dim); }
+.stamp-ioc {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.stamp-card.locked .stamp-ioc { color: #475569; }
+
+/* ==================== SETTINGS ==================== */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(148, 197, 255, 0.12);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-title { font-size: 0.92rem; font-weight: 800; color: #fff; }
+.setting-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+.toggle-3d {
+  width: 58px;
+  height: 32px;
+  border-radius: 99px;
+  border: 1px solid rgba(148, 197, 255, 0.28);
+  background: rgba(15, 23, 42, 0.9);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.7);
+  transition: background 0.25s;
+}
+.toggle-3d::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  transition: transform 0.25s var(--bounce);
+}
+.toggle-3d.on {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  border-color: rgba(186, 230, 253, 0.7);
+}
+.toggle-3d.on::after { transform: translateX(26px); }
+
+/* ==================== MODAL OVERLAY ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(3, 7, 18, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.modal-backdrop.open { display: flex; animation: fadeIn 0.22s ease both; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-card {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 22px;
+  padding: 20px;
+  background: linear-gradient(160deg, #172b58 0%, #0b1632 100%);
+  border: 1.5px solid rgba(245, 196, 81, 0.45);
+  box-shadow: 0 12px 0 #050c1e, 0 26px 60px rgba(0,0,0,0.78), inset 0 1px 1px rgba(255,255,255,0.22);
+  animation: modalPop 0.3s var(--bounce) both;
+}
+@keyframes modalPop { from { opacity: 0; transform: scale(0.9) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+.summary-trophy {
+  font-size: 3rem;
+  text-align: center;
+  filter: drop-shadow(0 0 20px rgba(245,196,81,0.55));
+}
+.summary-title {
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 900;
+  margin-top: 6px;
+}
+.summary-sub {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  margin: 16px 0;
+}
+
+.toast {
+  position: fixed;
+  top: calc(16px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  z-index: 95;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #163063, #0c1a3a);
+  border: 1px solid rgba(245, 196, 81, 0.65);
+  color: #fef3c7;
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.6), 0 0 20px rgba(245,196,81,0.3);
+  transition: transform 0.35s var(--bounce);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="fx-canvas"></canvas>
+
+<!-- 3D Splash Screen -->
+<div id="splash-screen" role="button" aria-label="Skip splash screen">
+  <div class="splash-orb">
+    <div class="splash-ring"></div>
+    <div class="splash-ring ring-2"></div>
+    <div class="usman-logo-3d">Usman</div>
+  </div>
+  <div class="splash-sub">World Flag &amp; Fact Master</div>
+  <div class="splash-loader"><div class="splash-loader-fill"></div></div>
+</div>
+
+<!-- Unlock Toast -->
+<div id="toast" class="toast">★ Passport Stamp Unlocked!</div>
+
+<!-- Main Mobile-First 3D App Shell -->
+<div class="app-shell">
+  <!-- Header -->
+  <header class="top-bar">
+    <div class="brand-pill">
+      <div class="brand-emblem" aria-hidden="true">U</div>
+      <div class="brand-titles">
+        <span class="brand-name">World Flag &amp; Fact Master</span>
+        <span class="brand-by">By Usman • 206 NOC Nations</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-home-top" class="btn-3d-icon hidden" title="Back to Home" aria-label="Back to Home">⌂</button>
+      <button id="btn-sound" class="btn-3d-icon" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: HOME HUB -->
+  <main id="view-home" class="view active">
+    <section class="panel-3d">
+      <div class="stats-grid">
+        <div class="stat-tile">
+          <div id="stat-best" class="stat-val gold">0</div>
+          <div class="stat-lbl">Best Score</div>
+        </div>
+        <div class="stat-tile">
+          <div id="stat-streak" class="stat-val cyan">0</div>
+          <div class="stat-lbl">Streak</div>
+        </div>
+        <div class="stat-tile">
+          <div id="stat-stamps" class="stat-val emerald">0/206</div>
+          <div class="stat-lbl">Stamps</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-3d">
+      <div class="sec-label">
+        <span>Game Format</span>
+        <span id="submode-hint" style="color:var(--gold);font-size:0.66rem;">10 Rounds</span>
+      </div>
+      <div class="seg-row cols-3" id="submode-selector">
+        <button class="seg-btn active" data-sub="quick">⚡ Quick<small>10 Rounds</small></button>
+        <button class="seg-btn" data-sub="rush">⏱ 60s Rush<small>Combo x5</small></button>
+        <button class="seg-btn" data-sub="endless">♥ Endless<small>3 Hearts</small></button>
+      </div>
+
+      <div class="sec-label" style="margin-top:12px;">
+        <span>Difficulty Pool</span>
+        <span id="diff-count" style="color:var(--cyan);font-size:0.66rem;">206 Nations</span>
+      </div>
+      <div class="seg-row cols-4" id="diff-selector">
+        <button class="seg-btn" data-diff="easy">Easy<small>60</small></button>
+        <button class="seg-btn" data-diff="medium">Med<small>83</small></button>
+        <button class="seg-btn" data-diff="hard">Hard<small>63</small></button>
+        <button class="seg-btn active gold-active" data-diff="all">All<small>206</small></button>
+      </div>
+    </section>
+
+    <section class="mode-stack">
+      <button class="mode-card m-flag" data-mode="flag">
+        <div class="mode-ico">🚩</div>
+        <div class="mode-info">
+          <div class="mode-title">Guess the Flag</div>
+          <div class="mode-desc">3D floating flag stage + Fact Drop card flip</div>
+        </div>
+        <div class="mode-arrow">▶</div>
+      </button>
+
+      <button class="mode-card m-cap" data-mode="capital">
+        <div class="mode-ico">🏛️</div>
+        <div class="mode-info">
+          <div class="mode-title">Capital Match</div>
+          <div class="mode-desc">Country badge + 4 tactile 3D capital tiles</div>
+        </div>
+        <div class="mode-arrow">▶</div>
+      </button>
+
+      <button class="mode-card m-hl" data-mode="highlow">
+        <div class="mode-ico">⚖️</div>
+        <div class="mode-info">
+          <div class="mode-title">Higher or Lower</div>
+          <div class="mode-desc">Dual 3D duel: Population, Area &amp; Nominal GDP</div>
+        </div>
+        <div class="mode-arrow">▶</div>
+      </button>
+    </section>
+
+    <div class="trademark-footer"><span>© Usman</span></div>
+  </main>
+
+  <!-- VIEW 2: GAMEPLAY ARENA -->
+  <section id="view-play" class="view">
+    <div class="hud-bar">
+      <div class="hud-pill" id="hud-progress">1 / 10</div>
+      <div id="hud-hearts" class="hearts-wrap hidden">
+        <span class="heart-3d">♥</span>
+        <span class="heart-3d">♥</span>
+        <span class="heart-3d">♥</span>
+      </div>
+      <div class="hud-pill hud-combo" id="hud-combo">x1</div>
+      <div class="hud-pill hud-score">★ <span id="hud-score">0</span></div>
+    </div>
+
+    <div id="timer-container" class="timer-track hidden">
+      <div id="timer-fill" class="timer-fill"></div>
+    </div>
+
+    <!-- Modes 1 & 2: 3D Flip Card Stage -->
+    <div id="quiz-container" style="display:flex;flex-direction:column;gap:11px;flex:1;">
+      <div class="stage-3d">
+        <div id="flip-card" class="flip-card tilted">
+          <div id="card-front" class="card-face card-front"></div>
+          <div id="card-back" class="card-face card-back"></div>
+        </div>
+      </div>
+
+      <div id="options-grid" class="options-grid"></div>
+      <button id="btn-next-q" class="btn-3d-primary hidden">Next Country →</button>
+    </div>
+
+    <!-- Mode 3: Higher or Lower Dual 3D Stage -->
+    <div id="hl-container" class="hidden" style="display:flex;flex-direction:column;gap:11px;flex:1;">
+      <div class="hl-metric-banner">
+        <div class="hl-metric-k">Tap the Nation with Higher</div>
+        <div id="hl-metric-title" class="hl-metric-v">POPULATION</div>
+      </div>
+
+      <div class="hl-stage">
+        <button id="hl-card-0" class="hl-card left-angle"></button>
+        <div class="vs-orb">VS</div>
+        <button id="hl-card-1" class="hl-card right-angle"></button>
+      </div>
+
+      <div id="hl-feedback" class="panel-3d hidden" style="padding:11px 14px;text-align:center;">
+        <div id="hl-fb-text" style="font-size:0.86rem;font-weight:800;"></div>
+      </div>
+      <button id="btn-next-hl" class="btn-3d-primary hidden">Next Matchup →</button>
+    </div>
+  </section>
+
+  <!-- VIEW 3: 3D PASSPORT STAMP ALBUM -->
+  <section id="view-album" class="view">
+    <div class="panel-3d album-controls">
+      <div class="sec-label" style="margin-bottom:2px;">
+        <span>3D Passport Stamp Album</span>
+        <span id="album-counter" style="color:var(--gold);">0 / 206</span>
+      </div>
+      <div class="timer-track" style="height:10px;">
+        <div id="album-bar" class="timer-fill" style="width:0%;background:linear-gradient(90deg,#f5c451,#38bdf8);"></div>
+      </div>
+      <input id="album-search" class="search-input" type="search" placeholder="Search 206 nations, capitals, or IOC..." autocomplete="off">
+      <div class="chip-scroll" id="album-region-chips">
+        <button class="filter-chip active" data-reg="All">All</button>
+        <button class="filter-chip" data-reg="Unlocked">★ Unlocked</button>
+        <button class="filter-chip" data-reg="Africa">Africa</button>
+        <button class="filter-chip" data-reg="Americas">Americas</button>
+        <button class="filter-chip" data-reg="Asia">Asia</button>
+        <button class="filter-chip" data-reg="Europe">Europe</button>
+        <button class="filter-chip" data-reg="Oceania">Oceania</button>
+      </div>
+    </div>
+
+    <div id="passport-grid" class="passport-grid"></div>
+  </section>
+
+  <!-- VIEW 4: SETTINGS -->
+  <section id="view-settings" class="view">
+    <div class="panel-3d">
+      <div class="sec-label">Audio &amp; Visual Preferences</div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Synthesized 3D Audio</div>
+          <div class="setting-sub">Tactile click pops, win chimes &amp; error buzz</div>
+        </div>
+        <button id="set-sound-toggle" class="toggle-3d on" aria-label="Toggle Sound"></button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">3D Atmosphere Motion</div>
+          <div class="setting-sub">Floating starfield &amp; rotating wireframe globe</div>
+        </div>
+        <button id="set-bg-toggle" class="toggle-3d on" aria-label="Toggle 3D Background"></button>
+      </div>
+
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;">
+        <div>
+          <div class="setting-title">Default Difficulty Pool</div>
+          <div class="setting-sub">Synced with Home Hub selector</div>
+        </div>
+        <div class="seg-row cols-4" id="set-diff-selector" style="margin-top:6px;">
+          <button class="seg-btn" data-diff="easy">Easy</button>
+          <button class="seg-btn" data-diff="medium">Med</button>
+          <button class="seg-btn" data-diff="hard">Hard</button>
+          <button class="seg-btn active gold-active" data-diff="all">All 206</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-3d">
+      <div class="sec-label">Player Career</div>
+      <div class="stats-grid" style="margin-bottom:14px;">
+        <div class="stat-tile">
+          <div id="set-games" class="stat-val">0</div>
+          <div class="stat-lbl">Sessions</div>
+        </div>
+        <div class="stat-tile">
+          <div id="set-correct" class="stat-val emerald">0</div>
+          <div class="stat-lbl">Correct</div>
+        </div>
+        <div class="stat-tile">
+          <div id="set-best-streak" class="stat-val cyan">0</div>
+          <div class="stat-lbl">Best Streak</div>
+        </div>
+      </div>
+      <button id="btn-reset-ask" class="btn-3d-danger">Reset All Saved Progress</button>
+    </div>
+
+    <div class="trademark-footer"><span>© Usman</span></div>
+  </section>
+
+  <!-- Bottom Navigation -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-view="home"><span class="nav-ico">🌍</span><span>Home</span></button>
+    <button class="nav-btn" data-view="album"><span class="nav-ico">🛂</span><span>Passport</span></button>
+    <button class="nav-btn" data-view="settings"><span class="nav-ico">⚙️</span><span>Settings</span></button>
+  </nav>
+</div>
+
+<!-- Summary Modal -->
+<div id="modal-summary" class="modal-backdrop">
+  <div class="modal-card">
+    <div id="sum-trophy" class="summary-trophy">🏆</div>
+    <div id="sum-title" class="summary-title">Session Complete!</div>
+    <div id="sum-sub" class="summary-sub">Guess the Flag • 10-Round Quick Play</div>
+    <div class="summary-grid">
+      <div class="stat-tile"><div id="sum-score" class="stat-val gold">0</div><div class="stat-lbl">Score</div></div>
+      <div class="stat-tile"><div id="sum-acc" class="stat-val emerald">0%</div><div class="stat-lbl">Accuracy</div></div>
+      <div class="stat-tile"><div id="sum-streak" class="stat-val cyan">0</div><div class="stat-lbl">Max Streak</div></div>
+      <div class="stat-tile"><div id="sum-new" class="stat-val gold">+0</div><div class="stat-lbl">New Stamps</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button id="btn-sum-replay" class="btn-3d-primary">Play Again</button>
+      <button id="btn-sum-home" class="btn-3d-secondary">Back to Home Hub</button>
+    </div>
+  </div>
+</div>
+
+<!-- Passport Country Fact Modal -->
+<div id="modal-passport" class="modal-backdrop">
+  <div class="modal-card" id="passport-modal-body"></div>
+</div>
+
+<!-- Reset Confirm Modal -->
+<div id="modal-reset" class="modal-backdrop">
+  <div class="modal-card" style="text-align:center;">
+    <div style="font-size:2.2rem;">⚠️</div>
+    <div class="summary-title" style="margin-top:6px;">Reset Progress?</div>
+    <div class="summary-sub" style="margin:8px 0 18px;">This clears your Best Score, Streaks, and all unlocked Passport Stamps on this device.</div>
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button id="btn-reset-confirm" class="btn-3d-danger">Yes, Reset Everything</button>
+      <button id="btn-reset-cancel" class="btn-3d-secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ==================== 206-COUNTRY ENCYCLOPEDIA DATASET ====================
+  const COUNTRIES = [{"name":"Afghanistan","iso2":"af","ioc":"AFG","capital":"Kabul","region":"Asia","population":"43,844,111","area":"652,230 km²","gdp":"$17.78 billion","olympicMedals":"2 Medals","nationalSymbol":"Lion","popNum":43844111,"areaNum":652230.0,"gdpNum":17780000000,"tier":"medium"},{"name":"Albania","iso2":"al","ioc":"ALB","capital":"Tirana (Tirane)","region":"Europe","population":"2,349,622","area":"28,748 km²","gdp":"$30.51 billion","olympicMedals":"2 Medals","nationalSymbol":"Black double-headed eagle","popNum":2349622,"areaNum":28748.0,"gdpNum":30510000000,"tier":"hard"},{"name":"Algeria","iso2":"dz","ioc":"ALG","capital":"Algiers","region":"Africa","population":"47,435,312","area":"2,381,741 km²","gdp":"$287.03 billion","olympicMedals":"20 Medals","nationalSymbol":"Five-pointed star between the extended horns of a crescent moon; fennec fox","popNum":47435312,"areaNum":2381741.0,"gdpNum":287030000000,"tier":"medium"},{"name":"American Samoa","iso2":"as","ioc":"ASA","capital":"Pago Pago","region":"Oceania","population":"46,029","area":"199 km²","gdp":"$871.00 million","olympicMedals":"0 Medals","nationalSymbol":"A fue (coconut fiber fly whisk that represents wisdom) crossed with a to'oto'o (staff that represents authority)","popNum":46029,"areaNum":199.0,"gdpNum":871000000,"tier":"hard"},{"name":"Andorra","iso2":"ad","ioc":"AND","capital":"Andorra la Vella","region":"Europe","population":"82,904","area":"468 km²","gdp":"$4.57 billion","olympicMedals":"0 Medals","nationalSymbol":"Red cow (breed unspecified)","popNum":82904,"areaNum":468.0,"gdpNum":4570000000,"tier":"hard"},{"name":"Angola","iso2":"ao","ioc":"ANG","capital":"Luanda","region":"Africa","population":"39,040,039","area":"1,246,700 km²","gdp":"$121.27 billion","olympicMedals":"0 Medals","nationalSymbol":"Giant black sable antelope (Palanca negra gigante)","popNum":39040039,"areaNum":1246700.0,"gdpNum":121270000000,"tier":"medium"},{"name":"Antigua and Barbuda","iso2":"ag","ioc":"ANT","capital":"Saint John's","region":"Americas","population":"94,209","area":"442 km²","gdp":"$2.25 billion","olympicMedals":"0 Medals","nationalSymbol":"Fallow deer","popNum":94209,"areaNum":442.0,"gdpNum":2250000000,"tier":"hard"},{"name":"Argentina","iso2":"ar","ioc":"ARG","capital":"Buenos Aires","region":"Americas","population":"45,851,378","area":"2,780,400 km²","gdp":"$685.21 billion","olympicMedals":"80 Medals","nationalSymbol":"Sun of May (a sun-with-face symbol)","popNum":45851378,"areaNum":2780400.0,"gdpNum":685210000000,"tier":"easy"},{"name":"Armenia","iso2":"am","ioc":"ARM","capital":"Yerevan","region":"Asia","population":"3,086,600","area":"29,743 km²","gdp":"$29.31 billion","olympicMedals":"22 Medals","nationalSymbol":"Mount Ararat, eagle, lion","popNum":3086600,"areaNum":29743.0,"gdpNum":29310000000,"tier":"hard"},{"name":"Aruba","iso2":"aw","ioc":"ARU","capital":"Oranjestad","region":"Americas","population":"109,545","area":"180 km²","gdp":"$4.36 billion","olympicMedals":"0 Medals","nationalSymbol":"Hooiberg (Haystack) Hill","popNum":109545,"areaNum":180.0,"gdpNum":4360000000,"tier":"hard"},{"name":"Australia","iso2":"au","ioc":"AUS","capital":"Canberra","region":"Oceania","population":"27,611,026","area":"7,692,024 km²","gdp":"$1.80 trillion","olympicMedals":"619 Medals","nationalSymbol":"Commonwealth Star (seven-pointed Star of Federation), golden wattle tree (Acacia pycnantha), kangaroo, emu","popNum":27611026,"areaNum":7692024.0,"gdpNum":1800000000000,"tier":"easy"},{"name":"Austria","iso2":"at","ioc":"AUT","capital":"Vienna","region":"Europe","population":"9,206,585","area":"83,871 km²","gdp":"$585.55 billion","olympicMedals":"367 Medals","nationalSymbol":"Eagle, edelweiss, Alpine gentian","popNum":9206585,"areaNum":83871.0,"gdpNum":585550000000,"tier":"easy"},{"name":"Azerbaijan","iso2":"az","ioc":"AZE","capital":"Baku (Baki, Baky)","region":"Asia","population":"10,243,620","area":"86,600 km²","gdp":"$75.94 billion","olympicMedals":"56 Medals","nationalSymbol":"Flames of fire","popNum":10243620,"areaNum":86600.0,"gdpNum":75940000000,"tier":"medium"},{"name":"Bahamas","iso2":"bs","ioc":"BAH","capital":"Nassau","region":"Americas","population":"403,033","area":"13,943 km²","gdp":"$17.22 billion","olympicMedals":"16 Medals","nationalSymbol":"Blue marlin, flamingo, yellow elderflower","popNum":403033,"areaNum":13943.0,"gdpNum":17220000000,"tier":"hard"},{"name":"Bahrain","iso2":"bh","ioc":"BRN","capital":"Manama","region":"Asia","population":"1,603,260","area":"765 km²","gdp":"$48.97 billion","olympicMedals":"8 Medals","nationalSymbol":"A white serrated band with five white points on top of a red field","popNum":1603260,"areaNum":765.0,"gdpNum":48970000000,"tier":"medium"},{"name":"Bangladesh","iso2":"bd","ioc":"BAN","capital":"Dhaka","region":"Asia","population":"175,686,899","area":"147,570 km²","gdp":"$456.32 billion","olympicMedals":"0 Medals","nationalSymbol":"Bengal tiger, water lily","popNum":175686899,"areaNum":147570.0,"gdpNum":456320000000,"tier":"easy"},{"name":"Barbados","iso2":"bb","ioc":"BAR","capital":"Bridgetown","region":"Americas","population":"282,623","area":"430 km²","gdp":"$8.02 billion","olympicMedals":"1 Medals","nationalSymbol":"Neptune's trident, pelican, red bird of paradise flower (also known as \"Pride of Barbados\")","popNum":282623,"areaNum":430.0,"gdpNum":8020000000,"tier":"hard"},{"name":"Belarus","iso2":"by","ioc":"BLR","capital":"Minsk","region":"Europe","population":"9,082,690","area":"207,600 km²","gdp":"$93.40 billion","olympicMedals":"105 Medals","nationalSymbol":"No official symbol; the mounted knight known as Pahonia (the Chaser) is the traditional symbol","popNum":9082690,"areaNum":207600.0,"gdpNum":93400000000,"tier":"medium"},{"name":"Belgium","iso2":"be","ioc":"BEL","capital":"Brussels","region":"Europe","population":"11,919,402","area":"30,528 km²","gdp":"$725.47 billion","olympicMedals":"177 Medals","nationalSymbol":"Golden rampant lion","popNum":11919402,"areaNum":30528.0,"gdpNum":725470000000,"tier":"easy"},{"name":"Belize","iso2":"bz","ioc":"BIZ","capital":"Belmopan","region":"Americas","population":"422,924","area":"22,966 km²","gdp":"$3.33 billion","olympicMedals":"0 Medals","nationalSymbol":"Baird's tapir (a large forest-dwelling mammal), keel-billed toucan, black orchid","popNum":422924,"areaNum":22966.0,"gdpNum":3330000000,"tier":"hard"},{"name":"Benin","iso2":"bj","ioc":"BEN","capital":"Porto-Novo","region":"Africa","population":"14,814,460","area":"112,622 km²","gdp":"$29.09 billion","olympicMedals":"0 Medals","nationalSymbol":"Leopard","popNum":14814460,"areaNum":112622.0,"gdpNum":29090000000,"tier":"medium"},{"name":"Bermuda","iso2":"bm","ioc":"BER","capital":"Hamilton","region":"Americas","population":"64,555","area":"54 km²","gdp":"$9.42 billion","olympicMedals":"2 Medals","nationalSymbol":"Red lion","popNum":64555,"areaNum":54.0,"gdpNum":9420000000,"tier":"hard"},{"name":"Bhutan","iso2":"bt","ioc":"BHU","capital":"Thimphu","region":"Asia","population":"796,682","area":"38,394 km²","gdp":"$3.65 billion","olympicMedals":"0 Medals","nationalSymbol":"Mythical thunder dragon (druk)","popNum":796682,"areaNum":38394.0,"gdpNum":3650000000,"tier":"hard"},{"name":"Bolivia","iso2":"bo","ioc":"BOL","capital":"La Paz / Sucre","region":"Americas","population":"12,581,843","area":"1,098,581 km²","gdp":"$64.77 billion","olympicMedals":"0 Medals","nationalSymbol":"Llama, Andean condor; two national flowers, the cantuta and the patuju","popNum":12581843,"areaNum":1098581.0,"gdpNum":64770000000,"tier":"medium"},{"name":"Bosnia and Herzegovina","iso2":"ba","ioc":"BIH","capital":"Sarajevo","region":"Europe","population":"3,140,095","area":"51,209 km²","gdp":"$33.51 billion","olympicMedals":"0 Medals","nationalSymbol":"Golden lily","popNum":3140095,"areaNum":51209.0,"gdpNum":33510000000,"tier":"hard"},{"name":"Botswana","iso2":"bw","ioc":"BOT","capital":"Gaborone","region":"Africa","population":"2,562,122","area":"582,000 km²","gdp":"$19.93 billion","olympicMedals":"4 Medals","nationalSymbol":"Zebra","popNum":2562122,"areaNum":582000.0,"gdpNum":19930000000,"tier":"hard"},{"name":"Brazil","iso2":"br","ioc":"BRA","capital":"Brasília","region":"Americas","population":"212,812,405","area":"8,515,767 km²","gdp":"$2.28 trillion","olympicMedals":"171 Medals","nationalSymbol":"Southern Cross constellation","popNum":212812405,"areaNum":8515767.0,"gdpNum":2280000000000,"tier":"easy"},{"name":"British Virgin Islands","iso2":"vg","ioc":"IVB","capital":"Road Town","region":"Americas","population":"39,732","area":"151 km²","gdp":"$1.598 billion","olympicMedals":"0 Medals","nationalSymbol":"Zenaida dove, white cedar flower","popNum":39732,"areaNum":151.0,"gdpNum":1598000000,"tier":"hard"},{"name":"Brunei","iso2":"bn","ioc":"BRU","capital":"Bandar Seri Begawan","region":"Asia","population":"466,330","area":"5,765 km²","gdp":"$15.00 billion","olympicMedals":"0 Medals","nationalSymbol":"Royal parasol","popNum":466330,"areaNum":5765.0,"gdpNum":15000000000,"tier":"hard"},{"name":"Bulgaria","iso2":"bg","ioc":"BUL","capital":"Sofia","region":"Europe","population":"6,430,284","area":"110,879 km²","gdp":"$131.37 billion","olympicMedals":"239 Medals","nationalSymbol":"Lion","popNum":6430284,"areaNum":110879.0,"gdpNum":131370000000,"tier":"medium"},{"name":"Burkina Faso","iso2":"bf","ioc":"BUR","capital":"Ouagadougou","region":"Africa","population":"24,074,580","area":"272,967 km²","gdp":"$27.63 billion","olympicMedals":"1 Medals","nationalSymbol":"White stallion","popNum":24074580,"areaNum":272967.0,"gdpNum":27630000000,"tier":"medium"},{"name":"Burundi","iso2":"bi","ioc":"BDI","capital":"Gitega","region":"Africa","population":"14,390,003","area":"27,834 km²","gdp":"$3.65 billion","olympicMedals":"2 Medals","nationalSymbol":"Lion","popNum":14390003,"areaNum":27834.0,"gdpNum":3650000000,"tier":"medium"},{"name":"Cambodia","iso2":"kh","ioc":"CAM","capital":"Phnom Penh","region":"Asia","population":"17,847,982","area":"181,035 km²","gdp":"$51.27 billion","olympicMedals":"0 Medals","nationalSymbol":"Angkor Wat temple, kouprey (wild ox)","popNum":17847982,"areaNum":181035.0,"gdpNum":51270000000,"tier":"medium"},{"name":"Cameroon","iso2":"cm","ioc":"CMR","capital":"Yaounde","region":"Africa","population":"29,879,337","area":"475,442 km²","gdp":"$59.24 billion","olympicMedals":"6 Medals","nationalSymbol":"Lion","popNum":29879337,"areaNum":475442.0,"gdpNum":59240000000,"tier":"medium"},{"name":"Canada","iso2":"ca","ioc":"CAN","capital":"Ottawa","region":"Americas","population":"41,651,653","area":"9,984,670 km²","gdp":"$2.32 trillion","olympicMedals":"597 Medals","nationalSymbol":"Maple leaf, beaver","popNum":41651653,"areaNum":9984670.0,"gdpNum":2320000000000,"tier":"easy"},{"name":"Cape Verde","iso2":"cv","ioc":"CPV","capital":"Praia","region":"Africa","population":"527,326","area":"4,033 km²","gdp":"$3.06 billion","olympicMedals":"1 Medals","nationalSymbol":"Ten five-pointed yellow stars","popNum":527326,"areaNum":4033.0,"gdpNum":3060000000,"tier":"hard"},{"name":"Cayman Islands","iso2":"ky","ioc":"CAY","capital":"George Town (on Grand Cayman)","region":"Americas","population":"75,844","area":"264 km²","gdp":"$8.12 billion","olympicMedals":"0 Medals","nationalSymbol":"Green sea turtle","popNum":75844,"areaNum":264.0,"gdpNum":8120000000,"tier":"hard"},{"name":"Central African Republic","iso2":"cf","ioc":"CAF","capital":"Bangui","region":"Africa","population":"5,513,282","area":"622,984 km²","gdp":"$4.82 billion","olympicMedals":"0 Medals","nationalSymbol":"Elephant","popNum":5513282,"areaNum":622984.0,"gdpNum":4820000000,"tier":"medium"},{"name":"Chad","iso2":"td","ioc":"CHA","capital":"N'Djamena","region":"Africa","population":"21,003,705","area":"1,284,000 km²","gdp":"$21.47 billion","olympicMedals":"0 Medals","nationalSymbol":"Goat (north), lion (south)","popNum":21003705,"areaNum":1284000.0,"gdpNum":21470000000,"tier":"medium"},{"name":"Chile","iso2":"cl","ioc":"CHI","capital":"Santiago","region":"Americas","population":"19,859,921","area":"756,102 km²","gdp":"$357.37 billion","olympicMedals":"15 Medals","nationalSymbol":"Huemul (mountain deer), Andean condor","popNum":19859921,"areaNum":756102.0,"gdpNum":357370000000,"tier":"easy"},{"name":"China","iso2":"cn","ioc":"CHN","capital":"Beijing","region":"Asia","population":"1,406,585,000","area":"9,706,961 km²","gdp":"$19.50 trillion","olympicMedals":"819 Medals","nationalSymbol":"Dragon, giant panda","popNum":1406585000,"areaNum":9706961.0,"gdpNum":19500000000000,"tier":"easy"},{"name":"Chinese Taipei","iso2":"tw","ioc":"TPE","capital":"Taipei","region":"Asia","population":"23,600,776","area":"36,193 km²","gdp":"$611.391 billion","olympicMedals":"43 Medals","nationalSymbol":"White sun with 12 rays on a blue field","popNum":23600776,"areaNum":36193.0,"gdpNum":611391000000,"tier":"medium"},{"name":"Colombia","iso2":"co","ioc":"COL","capital":"Bogotá","region":"Americas","population":"53,425,635","area":"1,141,748 km²","gdp":"$457.10 billion","olympicMedals":"38 Medals","nationalSymbol":"Andean condor","popNum":53425635,"areaNum":1141748.0,"gdpNum":457100000000,"tier":"easy"},{"name":"Comoros","iso2":"km","ioc":"COM","capital":"Moroni","region":"Africa","population":"882,847","area":"1,862 km²","gdp":"$1.80 billion","olympicMedals":"0 Medals","nationalSymbol":"Four five-pointed stars and crescent moon","popNum":882847,"areaNum":1862.0,"gdpNum":1800000000,"tier":"hard"},{"name":"Cook Islands","iso2":"ck","ioc":"COK","capital":"Avarua","region":"Oceania","population":"7,592","area":"236 km²","gdp":"$409.077 million","olympicMedals":"0 Medals","nationalSymbol":"A circle of 15 five-pointed white stars on a blue field, tiare maori flower (Gardenia taitensis)","popNum":7592,"areaNum":236.0,"gdpNum":409077000,"tier":"hard"},{"name":"Costa Rica","iso2":"cr","ioc":"CRC","capital":"San José","region":"Americas","population":"5,152,950","area":"51,100 km²","gdp":"$102.90 billion","olympicMedals":"4 Medals","nationalSymbol":"Yiguirro (clay-colored thrush)","popNum":5152950,"areaNum":51100.0,"gdpNum":102900000000,"tier":"medium"},{"name":"Croatia","iso2":"hr","ioc":"CRO","capital":"Zagreb","region":"Europe","population":"3,874,993","area":"56,594 km²","gdp":"$106.25 billion","olympicMedals":"59 Medals","nationalSymbol":"Red-and-white checkerboard","popNum":3874993,"areaNum":56594.0,"gdpNum":106250000000,"tier":"medium"},{"name":"Cuba","iso2":"cu","ioc":"CUB","capital":"Havana","region":"Americas","population":"10,937,203","area":"109,884 km²","gdp":"$107.35 billion","olympicMedals":"244 Medals","nationalSymbol":"Royal palm","popNum":10937203,"areaNum":109884.0,"gdpNum":107350000000,"tier":"easy"},{"name":"Cyprus","iso2":"cy","ioc":"CYP","capital":"Nicosia (Lefkosia/Lefkosa)","region":"Europe","population":"1,370,754","area":"9,251 km²","gdp":"$43.29 billion","olympicMedals":"2 Medals","nationalSymbol":"Cypriot mouflon (wild sheep), white dove","popNum":1370754,"areaNum":9251.0,"gdpNum":43290000000,"tier":"medium"},{"name":"Czech Republic","iso2":"cz","ioc":"CZE","capital":"Prague","region":"Europe","population":"10,912,670","area":"78,865 km²","gdp":"$391.03 billion","olympicMedals":"111 Medals","nationalSymbol":"Silver (or white) double-tailed rampant lion","popNum":10912670,"areaNum":78865.0,"gdpNum":391030000000,"tier":"easy"},{"name":"Democratic Republic of the Congo","iso2":"cd","ioc":"COD","capital":"Kinshasa","region":"Africa","population":"112,832,473","area":"2,344,858 km²","gdp":"$92.83 billion","olympicMedals":"0 Medals","nationalSymbol":"Leopard","popNum":112832473,"areaNum":2344858.0,"gdpNum":92830000000,"tier":"medium"},{"name":"Denmark","iso2":"dk","ioc":"DEN","capital":"Copenhagen","region":"Europe","population":"6,009,169","area":"43,094 km²","gdp":"$470.95 billion","olympicMedals":"216 Medals","nationalSymbol":"Lion, mute swan","popNum":6009169,"areaNum":43094.0,"gdpNum":470950000000,"tier":"easy"},{"name":"Djibouti","iso2":"dj","ioc":"DJI","capital":"Djibouti","region":"Africa","population":"1,184,076","area":"23,200 km²","gdp":"$4.49 billion","olympicMedals":"1 Medals","nationalSymbol":"Red star","popNum":1184076,"areaNum":23200.0,"gdpNum":4490000000,"tier":"hard"},{"name":"Dominica","iso2":"dm","ioc":"DMA","capital":"Roseau","region":"Americas","population":"65,871","area":"751 km²","gdp":"$738.20 million","olympicMedals":"1 Medals","nationalSymbol":"Sisserou parrot, Carib wood flower","popNum":65871,"areaNum":751.0,"gdpNum":738200000,"tier":"hard"},{"name":"Dominican Republic","iso2":"do","ioc":"DOM","capital":"Santo Domingo","region":"Americas","population":"11,520,487","area":"48,671 km²","gdp":"$127.41 billion","olympicMedals":"15 Medals","nationalSymbol":"Palmchat (bird)","popNum":11520487,"areaNum":48671.0,"gdpNum":127410000000,"tier":"medium"},{"name":"Ecuador","iso2":"ec","ioc":"ECU","capital":"Quito","region":"Americas","population":"18,289,896","area":"276,841 km²","gdp":"$130.32 billion","olympicMedals":"10 Medals","nationalSymbol":"Andean condor","popNum":18289896,"areaNum":276841.0,"gdpNum":130320000000,"tier":"medium"},{"name":"Egypt","iso2":"eg","ioc":"EGY","capital":"Cairo","region":"Africa","population":"118,365,995","area":"1,002,450 km²","gdp":"$365.25 billion","olympicMedals":"41 Medals","nationalSymbol":"Golden eagle, white lotus","popNum":118365995,"areaNum":1002450.0,"gdpNum":365250000000,"tier":"easy"},{"name":"El Salvador","iso2":"sv","ioc":"ESA","capital":"San Salvador","region":"Americas","population":"6,365,503","area":"21,041 km²","gdp":"$36.71 billion","olympicMedals":"0 Medals","nationalSymbol":"Turquoise-browed motmot (bird)","popNum":6365503,"areaNum":21041.0,"gdpNum":36710000000,"tier":"medium"},{"name":"Equatorial Guinea","iso2":"gq","ioc":"GEQ","capital":"Malabo","region":"Africa","population":"1,938,431","area":"28,051 km²","gdp":"$12.82 billion","olympicMedals":"0 Medals","nationalSymbol":"Silk cotton tree","popNum":1938431,"areaNum":28051.0,"gdpNum":12820000000,"tier":"hard"},{"name":"Eritrea","iso2":"er","ioc":"ERI","capital":"Asmara","region":"Africa","population":"3,607,003","area":"117,600 km²","gdp":"$2.07 billion","olympicMedals":"1 Medals","nationalSymbol":"Camel","popNum":3607003,"areaNum":117600.0,"gdpNum":2070000000,"tier":"hard"},{"name":"Estonia","iso2":"ee","ioc":"EST","capital":"Tallinn","region":"Europe","population":"1,365,370","area":"45,227 km²","gdp":"$47.32 billion","olympicMedals":"45 Medals","nationalSymbol":"Barn swallow, cornflower","popNum":1365370,"areaNum":45227.0,"gdpNum":47320000000,"tier":"medium"},{"name":"Eswatini","iso2":"sz","ioc":"SWZ","capital":"Mbabane","region":"Africa","population":"1,256,174","area":"17,364 km²","gdp":"$5.40 billion","olympicMedals":"0 Medals","nationalSymbol":"Lion, elephant","popNum":1256174,"areaNum":17364.0,"gdpNum":5400000000,"tier":"hard"},{"name":"Ethiopia","iso2":"et","ioc":"ETH","capital":"Addis Ababa","region":"Africa","population":"135,472,051","area":"1,104,300 km²","gdp":"$126.36 billion","olympicMedals":"62 Medals","nationalSymbol":"Abyssinian lion (traditional), yellow pentagram with five rays of light on a blue field (promoted by government)","popNum":135472051,"areaNum":1104300.0,"gdpNum":126360000000,"tier":"easy"},{"name":"Federated States of Micronesia","iso2":"fm","ioc":"FSM","capital":"Palikir","region":"Oceania","population":"113,683","area":"702 km²","gdp":"$514.52 million","olympicMedals":"0 Medals","nationalSymbol":"Four five-pointed white stars on a light blue field, hibiscus flower","popNum":113683,"areaNum":702.0,"gdpNum":514520000,"tier":"hard"},{"name":"Fiji","iso2":"fj","ioc":"FIJ","capital":"Suva (on Viti Levu)","region":"Oceania","population":"933,154","area":"18,272 km²","gdp":"$6.18 billion","olympicMedals":"4 Medals","nationalSymbol":"Fijian canoe","popNum":933154,"areaNum":18272.0,"gdpNum":6180000000,"tier":"hard"},{"name":"Finland","iso2":"fi","ioc":"FIN","capital":"Helsinki","region":"Europe","population":"5,644,426","area":"338,424 km²","gdp":"$318.41 billion","olympicMedals":"486 Medals","nationalSymbol":"Lion","popNum":5644426,"areaNum":338424.0,"gdpNum":318410000000,"tier":"easy"},{"name":"France","iso2":"fr","ioc":"FRA","capital":"Paris","region":"Europe","population":"68,997,455","area":"551,695 km²","gdp":"$3.38 trillion","olympicMedals":"985 Medals","nationalSymbol":"Gallic rooster, fleur-de-lis, Marianne (female personification of the country)","popNum":68997455,"areaNum":551695.0,"gdpNum":3380000000000,"tier":"easy"},{"name":"Gabon","iso2":"ga","ioc":"GAB","capital":"Libreville","region":"Africa","population":"2,593,130","area":"267,668 km²","gdp":"$23.75 billion","olympicMedals":"1 Medals","nationalSymbol":"Black panther","popNum":2593130,"areaNum":267668.0,"gdpNum":23750000000,"tier":"hard"},{"name":"Georgia","iso2":"ge","ioc":"GEO","capital":"Tbilisi","region":"Asia","population":"3,935,766","area":"69,700 km²","gdp":"$39.54 billion","olympicMedals":"48 Medals","nationalSymbol":"Saint George, lion","popNum":3935766,"areaNum":69700.0,"gdpNum":39540000000,"tier":"medium"},{"name":"Germany","iso2":"de","ioc":"GER","capital":"Berlin","region":"Europe","population":"83,522,129","area":"357,114 km²","gdp":"$5.12 trillion","olympicMedals":"980 Medals","nationalSymbol":"Eagle","popNum":83522129,"areaNum":357114.0,"gdpNum":5120000000000,"tier":"easy"},{"name":"Ghana","iso2":"gh","ioc":"GHA","capital":"Accra","region":"Africa","population":"35,064,272","area":"238,533 km²","gdp":"$114.21 billion","olympicMedals":"5 Medals","nationalSymbol":"Black star, golden eagle","popNum":35064272,"areaNum":238533.0,"gdpNum":114210000000,"tier":"easy"},{"name":"Great Britain","iso2":"gb","ioc":"GBR","capital":"London","region":"Europe","population":"69,502,000","area":"242,900 km²","gdp":"$4.01 trillion","olympicMedals":"1,025 Medals","nationalSymbol":"Lion (all of Britain); lion, Tudor rose, oak (England); lion, unicorn, thistle (Scotland); dragon, daffodil, leek (Wales);","popNum":69502000,"areaNum":242900.0,"gdpNum":4010000000000,"tier":"easy"},{"name":"Greece","iso2":"gr","ioc":"GRE","capital":"Athens","region":"Europe","population":"10,369,461","area":"131,990 km²","gdp":"$280.64 billion","olympicMedals":"129 Medals","nationalSymbol":"Greek cross (white cross on a blue field)","popNum":10369461,"areaNum":131990.0,"gdpNum":280640000000,"tier":"easy"},{"name":"Grenada","iso2":"gd","ioc":"GRN","capital":"Saint George's","region":"Americas","population":"117,303","area":"344 km²","gdp":"$1.46 billion","olympicMedals":"5 Medals","nationalSymbol":"Grenada dove, bougainvillea flower","popNum":117303,"areaNum":344.0,"gdpNum":1460000000,"tier":"hard"},{"name":"Guam","iso2":"gu","ioc":"GUM","capital":"Hagatna (Agana)","region":"Oceania","population":"168,999","area":"549 km²","gdp":"$6.91 billion","olympicMedals":"0 Medals","nationalSymbol":"Coconut tree","popNum":168999,"areaNum":549.0,"gdpNum":6910000000,"tier":"hard"},{"name":"Guatemala","iso2":"gt","ioc":"GUA","capital":"Guatemala City","region":"Americas","population":"18,687,881","area":"108,889 km²","gdp":"$123.31 billion","olympicMedals":"3 Medals","nationalSymbol":"Quetzal (bird)","popNum":18687881,"areaNum":108889.0,"gdpNum":123310000000,"tier":"medium"},{"name":"Guinea","iso2":"gn","ioc":"GUI","capital":"Conakry","region":"Africa","population":"15,099,727","area":"245,857 km²","gdp":"$42.45 billion","olympicMedals":"0 Medals","nationalSymbol":"Elephant","popNum":15099727,"areaNum":245857.0,"gdpNum":42450000000,"tier":"medium"},{"name":"Guinea-Bissau","iso2":"gw","ioc":"GBS","capital":"Bissau","region":"Africa","population":"2,249,515","area":"36,125 km²","gdp":"$2.53 billion","olympicMedals":"0 Medals","nationalSymbol":"Black star","popNum":2249515,"areaNum":36125.0,"gdpNum":2530000000,"tier":"hard"},{"name":"Guyana","iso2":"gy","ioc":"GUY","capital":"Georgetown","region":"Americas","population":"835,986","area":"214,969 km²","gdp":"$26.76 billion","olympicMedals":"1 Medals","nationalSymbol":"Canje pheasant (hoatzin), jaguar, Victoria Regia water lily","popNum":835986,"areaNum":214969.0,"gdpNum":26760000000,"tier":"hard"},{"name":"Haiti","iso2":"ht","ioc":"HAI","capital":"Port-au-Prince","region":"Americas","population":"11,906,095","area":"27,750 km²","gdp":"$32.08 billion","olympicMedals":"2 Medals","nationalSymbol":"Hispaniolan trogon (bird), hibiscus flower","popNum":11906095,"areaNum":27750.0,"gdpNum":32080000000,"tier":"medium"},{"name":"Honduras","iso2":"hn","ioc":"HON","capital":"Tegucigalpa","region":"Americas","population":"11,005,850","area":"112,492 km²","gdp":"$39.60 billion","olympicMedals":"0 Medals","nationalSymbol":"Scarlet macaw, white-tailed deer","popNum":11005850,"areaNum":112492.0,"gdpNum":39600000000,"tier":"medium"},{"name":"Hong Kong","iso2":"hk","ioc":"HKG","capital":"City of Victoria","region":"Asia","population":"7,498,900","area":"1,104 km²","gdp":"$427.06 billion","olympicMedals":"13 Medals","nationalSymbol":"Bauhinia flower","popNum":7498900,"areaNum":1104.0,"gdpNum":427060000000,"tier":"medium"},{"name":"Hungary","iso2":"hu","ioc":"HUN","capital":"Budapest","region":"Europe","population":"9,513,965","area":"93,028 km²","gdp":"$246.49 billion","olympicMedals":"540 Medals","nationalSymbol":"Holy Crown of Hungary (Crown of Saint Stephen)","popNum":9513965,"areaNum":93028.0,"gdpNum":246490000000,"tier":"easy"},{"name":"Iceland","iso2":"is","ioc":"ISL","capital":"Reykjavik","region":"Europe","population":"391,884","area":"103,000 km²","gdp":"$38.47 billion","olympicMedals":"4 Medals","nationalSymbol":"Gyrfalcon","popNum":391884,"areaNum":103000.0,"gdpNum":38470000000,"tier":"medium"},{"name":"India","iso2":"in","ioc":"IND","capital":"New Delhi","region":"Asia","population":"1,463,865,525","area":"3,287,590 km²","gdp":"$3.91 trillion","olympicMedals":"41 Medals","nationalSymbol":"The Lion Capital of Ashoka, which depicts four Asiatic lions standing back-to-back and mounted on a circular abacus (official);","popNum":1463865525,"areaNum":3287590.0,"gdpNum":3910000000000,"tier":"easy"},{"name":"Indonesia","iso2":"id","ioc":"INA","capital":"Jakarta","region":"Asia","population":"285,721,236","area":"1,904,569 km²","gdp":"$1.45 trillion","olympicMedals":"40 Medals","nationalSymbol":"Garuda (mythical bird)","popNum":285721236,"areaNum":1904569.0,"gdpNum":1450000000000,"tier":"easy"},{"name":"Iran","iso2":"ir","ioc":"IRI","capital":"Tehran","region":"Asia","population":"92,417,681","area":"1,648,195 km²","gdp":"$443.23 billion","olympicMedals":"88 Medals","nationalSymbol":"Lion","popNum":92417681,"areaNum":1648195.0,"gdpNum":443230000000,"tier":"easy"},{"name":"Iraq","iso2":"iq","ioc":"IRQ","capital":"Baghdad","region":"Asia","population":"47,020,774","area":"438,317 km²","gdp":"$229.23 billion","olympicMedals":"1 Medals","nationalSymbol":"Golden eagle","popNum":47020774,"areaNum":438317.0,"gdpNum":229230000000,"tier":"easy"},{"name":"Ireland","iso2":"ie","ioc":"IRL","capital":"Dublin","region":"Europe","population":"5,475,422","area":"70,273 km²","gdp":"$680.75 billion","olympicMedals":"42 Medals","nationalSymbol":"Harp, shamrock (trefoil)","popNum":5475422,"areaNum":70273.0,"gdpNum":680750000000,"tier":"easy"},{"name":"Israel","iso2":"il","ioc":"ISR","capital":"Jerusalem","region":"Asia","population":"10,122,800","area":"20,770 km²","gdp":"$616.59 billion","olympicMedals":"20 Medals","nationalSymbol":"Star of David (Magen David), menorah (seven-branched lampstand)","popNum":10122800,"areaNum":20770.0,"gdpNum":616590000000,"tier":"easy"},{"name":"Italy","iso2":"it","ioc":"ITA","capital":"Rome","region":"Europe","population":"58,943,146","area":"301,336 km²","gdp":"$2.56 trillion","olympicMedals":"829 Medals","nationalSymbol":"Five-pointed white star (Stella d'Italia)","popNum":58943146,"areaNum":301336.0,"gdpNum":2560000000000,"tier":"easy"},{"name":"Ivory Coast","iso2":"ci","ioc":"CIV","capital":"Yamoussoukro","region":"Africa","population":"32,711,547","area":"322,463 km²","gdp":"$99.77 billion","olympicMedals":"5 Medals","nationalSymbol":"Elephant","popNum":32711547,"areaNum":322463.0,"gdpNum":99770000000,"tier":"medium"},{"name":"Jamaica","iso2":"jm","ioc":"JAM","capital":"Kingston","region":"Americas","population":"2,837,077","area":"10,991 km²","gdp":"$22.70 billion","olympicMedals":"94 Medals","nationalSymbol":"Green-and-black streamertail (bird), guaiacwood (Guiacum officinale)","popNum":2837077,"areaNum":10991.0,"gdpNum":22700000000,"tier":"easy"},{"name":"Japan","iso2":"jp","ioc":"JPN","capital":"Tokyo","region":"Asia","population":"123,366,734","area":"377,930 km²","gdp":"$4.44 trillion","olympicMedals":"642 Medals","nationalSymbol":"Red sun disc, chrysanthemum","popNum":123366734,"areaNum":377930.0,"gdpNum":4440000000000,"tier":"easy"},{"name":"Jordan","iso2":"jo","ioc":"JOR","capital":"Amman","region":"Asia","population":"11,520,684","area":"89,342 km²","gdp":"$61.61 billion","olympicMedals":"4 Medals","nationalSymbol":"Eagle","popNum":11520684,"areaNum":89342.0,"gdpNum":61610000000,"tier":"medium"},{"name":"Kazakhstan","iso2":"kz","ioc":"KAZ","capital":"Astana","region":"Asia","population":"20,843,754","area":"2,724,900 km²","gdp":"$306.33 billion","olympicMedals":"87 Medals","nationalSymbol":"Golden eagle","popNum":20843754,"areaNum":2724900.0,"gdpNum":306330000000,"tier":"medium"},{"name":"Kenya","iso2":"ke","ioc":"KEN","capital":"Nairobi","region":"Africa","population":"57,532,493","area":"580,367 km²","gdp":"$135.94 billion","olympicMedals":"124 Medals","nationalSymbol":"Lion","popNum":57532493,"areaNum":580367.0,"gdpNum":135940000000,"tier":"easy"},{"name":"Kiribati","iso2":"ki","ioc":"KIR","capital":"Tarawa","region":"Oceania","population":"136,488","area":"811 km²","gdp":"$382.77 million","olympicMedals":"0 Medals","nationalSymbol":"Frigatebird","popNum":136488,"areaNum":811.0,"gdpNum":382770000,"tier":"hard"},{"name":"Kosovo","iso2":"xk","ioc":"KOS","capital":"Pristina (Prishtine, Prishtina)","region":"Europe","population":"1,977,093","area":"10,908 km²","gdp":"$11.149 billion","olympicMedals":"5 Medals","nationalSymbol":"Six five-pointed white stars","popNum":1977093,"areaNum":10908.0,"gdpNum":11149000000,"tier":"hard"},{"name":"Kuwait","iso2":"kw","ioc":"KUW","capital":"Kuwait City","region":"Asia","population":"4,865,298","area":"17,818 km²","gdp":"$157.21 billion","olympicMedals":"3 Medals","nationalSymbol":"Golden falcon","popNum":4865298,"areaNum":17818.0,"gdpNum":157210000000,"tier":"medium"},{"name":"Kyrgyzstan","iso2":"kg","ioc":"KGZ","capital":"Bishkek","region":"Asia","population":"7,343,064","area":"199,951 km²","gdp":"$22.62 billion","olympicMedals":"13 Medals","nationalSymbol":"White falcon","popNum":7343064,"areaNum":199951.0,"gdpNum":22620000000,"tier":"medium"},{"name":"Laos","iso2":"la","ioc":"LAO","capital":"Vientiane (Viangchan)","region":"Asia","population":"7,873,046","area":"236,800 km²","gdp":"$18.30 billion","olympicMedals":"0 Medals","nationalSymbol":"Elephant","popNum":7873046,"areaNum":236800.0,"gdpNum":18300000000,"tier":"medium"},{"name":"Latvia","iso2":"lv","ioc":"LAT","capital":"Riga","region":"Europe","population":"1,852,831","area":"64,559 km²","gdp":"$49.33 billion","olympicMedals":"33 Medals","nationalSymbol":"White wagtail (bird)","popNum":1852831,"areaNum":64559.0,"gdpNum":49330000000,"tier":"medium"},{"name":"Lebanon","iso2":"lb","ioc":"LBN","capital":"Beirut","region":"Asia","population":"5,849,421","area":"10,452 km²","gdp":"$36.88 billion","olympicMedals":"4 Medals","nationalSymbol":"Cedar tree","popNum":5849421,"areaNum":10452.0,"gdpNum":36880000000,"tier":"medium"},{"name":"Lesotho","iso2":"ls","ioc":"LES","capital":"Maseru","region":"Africa","population":"2,363,325","area":"30,355 km²","gdp":"$2.52 billion","olympicMedals":"0 Medals","nationalSymbol":"Mokorotio (Basotho hat)","popNum":2363325,"areaNum":30355.0,"gdpNum":2520000000,"tier":"hard"},{"name":"Liberia","iso2":"lr","ioc":"LBR","capital":"Monrovia","region":"Africa","population":"5,731,206","area":"111,369 km²","gdp":"$5.22 billion","olympicMedals":"0 Medals","nationalSymbol":"White star","popNum":5731206,"areaNum":111369.0,"gdpNum":5220000000,"tier":"medium"},{"name":"Libya","iso2":"ly","ioc":"LBA","capital":"Tripoli (Tarabulus)","region":"Africa","population":"7,458,555","area":"1,759,540 km²","gdp":"$44.55 billion","olympicMedals":"0 Medals","nationalSymbol":"Star and crescent, hawk","popNum":7458555,"areaNum":1759540.0,"gdpNum":44550000000,"tier":"medium"},{"name":"Liechtenstein","iso2":"li","ioc":"LIE","capital":"Vaduz","region":"Europe","population":"41,057","area":"160 km²","gdp":"$8.91 billion","olympicMedals":"10 Medals","nationalSymbol":"Princely hat (crown)","popNum":41057,"areaNum":160.0,"gdpNum":8910000000,"tier":"hard"},{"name":"Lithuania","iso2":"lt","ioc":"LTU","capital":"Vilnius","region":"Europe","population":"2,889,128","area":"65,300 km²","gdp":"$96.18 billion","olympicMedals":"30 Medals","nationalSymbol":"Mounted knight known as Vytis (the Chaser), white stork","popNum":2889128,"areaNum":65300.0,"gdpNum":96180000000,"tier":"medium"},{"name":"Luxembourg","iso2":"lu","ioc":"LUX","capital":"Luxembourg","region":"Europe","population":"686,466","area":"2,586 km²","gdp":"$101.16 billion","olympicMedals":"4 Medals","nationalSymbol":"Red rampant lion","popNum":686466,"areaNum":2586.0,"gdpNum":101160000000,"tier":"medium"},{"name":"Madagascar","iso2":"mg","ioc":"MAD","capital":"Antananarivo","region":"Africa","population":"32,740,678","area":"587,041 km²","gdp":"$19.48 billion","olympicMedals":"0 Medals","nationalSymbol":"Traveller's palm (ravenala), zebu","popNum":32740678,"areaNum":587041.0,"gdpNum":19480000000,"tier":"medium"},{"name":"Malawi","iso2":"mw","ioc":"MAW","capital":"Lilongwe","region":"Africa","population":"22,216,120","area":"118,484 km²","gdp":"$14.14 billion","olympicMedals":"0 Medals","nationalSymbol":"Lion","popNum":22216120,"areaNum":118484.0,"gdpNum":14140000000,"tier":"medium"},{"name":"Malaysia","iso2":"my","ioc":"MAS","capital":"Kuala Lumpur","region":"Asia","population":"35,977,838","area":"330,803 km²","gdp":"$472.73 billion","olympicMedals":"15 Medals","nationalSymbol":"Tiger, hibiscus","popNum":35977838,"areaNum":330803.0,"gdpNum":472730000000,"tier":"easy"},{"name":"Maldives","iso2":"mv","ioc":"MDV","capital":"Malé","region":"Asia","population":"529,676","area":"300 km²","gdp":"$7.74 billion","olympicMedals":"0 Medals","nationalSymbol":"Coconut palm, yellowfin tuna","popNum":529676,"areaNum":300.0,"gdpNum":7740000000,"tier":"hard"},{"name":"Mali","iso2":"ml","ioc":"MLI","capital":"Bamako","region":"Africa","population":"25,198,821","area":"1,240,192 km²","gdp":"$30.13 billion","olympicMedals":"0 Medals","nationalSymbol":"Great Mosque of Djenne","popNum":25198821,"areaNum":1240192.0,"gdpNum":30130000000,"tier":"medium"},{"name":"Malta","iso2":"mt","ioc":"MLT","capital":"Valletta","region":"Europe","population":"581,252","area":"316 km²","gdp":"$27.90 billion","olympicMedals":"0 Medals","nationalSymbol":"Maltese eight-pointed cross","popNum":581252,"areaNum":316.0,"gdpNum":27900000000,"tier":"hard"},{"name":"Marshall Islands","iso2":"mh","ioc":"MHL","capital":"Majuro","region":"Oceania","population":"36,282","area":"181 km²","gdp":"$303.16 million","olympicMedals":"0 Medals","nationalSymbol":"A 24-rayed star","popNum":36282,"areaNum":181.0,"gdpNum":303160000,"tier":"hard"},{"name":"Mauritania","iso2":"mr","ioc":"MTN","capital":"Nouakchott","region":"Africa","population":"5,315,065","area":"1,030,700 km²","gdp":"$12.36 billion","olympicMedals":"0 Medals","nationalSymbol":"Five-pointed star between the horns of a horizontal crescent moon","popNum":5315065,"areaNum":1030700.0,"gdpNum":12360000000,"tier":"medium"},{"name":"Mauritius","iso2":"mu","ioc":"MRI","capital":"Port Louis","region":"Africa","population":"1,243,741","area":"2,040 km²","gdp":"$17.62 billion","olympicMedals":"1 Medals","nationalSymbol":"Dodo bird, earring tree flower (Trochetia boutoniana)","popNum":1243741,"areaNum":2040.0,"gdpNum":17620000000,"tier":"hard"},{"name":"Mexico","iso2":"mx","ioc":"MEX","capital":"Mexico City (Ciudad de Mexico)","region":"Americas","population":"131,946,900","area":"1,964,375 km²","gdp":"$1.84 trillion","olympicMedals":"77 Medals","nationalSymbol":"Golden eagle, dahlia","popNum":131946900,"areaNum":1964375.0,"gdpNum":1840000000000,"tier":"easy"},{"name":"Moldova","iso2":"md","ioc":"MDA","capital":"Chisinau","region":"Europe","population":"2,377,108","area":"33,846 km²","gdp":"$20.35 billion","olympicMedals":"10 Medals","nationalSymbol":"Aurochs (type of wild cattle)","popNum":2377108,"areaNum":33846.0,"gdpNum":20350000000,"tier":"hard"},{"name":"Monaco","iso2":"mc","ioc":"MON","capital":"Monaco","region":"Europe","population":"38,341","area":"2 km²","gdp":"$11.97 billion","olympicMedals":"0 Medals","nationalSymbol":"Red and white lozenges (diamond shapes)","popNum":38341,"areaNum":2.0,"gdpNum":11970000000,"tier":"hard"},{"name":"Mongolia","iso2":"mn","ioc":"MGL","capital":"Ulaanbaatar","region":"Asia","population":"3,572,835","area":"1,564,110 km²","gdp":"$25.37 billion","olympicMedals":"31 Medals","nationalSymbol":"Soyombo character (from the Soyombo writing system)","popNum":3572835,"areaNum":1564110.0,"gdpNum":25370000000,"tier":"hard"},{"name":"Montenegro","iso2":"me","ioc":"MNE","capital":"Podgorica","region":"Europe","population":"623,115","area":"13,812 km²","gdp":"$9.34 billion","olympicMedals":"1 Medals","nationalSymbol":"Double-headed eagle","popNum":623115,"areaNum":13812.0,"gdpNum":9340000000,"tier":"hard"},{"name":"Morocco","iso2":"ma","ioc":"MAR","capital":"Rabat","region":"Africa","population":"38,430,770","area":"446,550 km²","gdp":"$183.97 billion","olympicMedals":"26 Medals","nationalSymbol":"Pentacle symbol, lion","popNum":38430770,"areaNum":446550.0,"gdpNum":183970000000,"tier":"easy"},{"name":"Mozambique","iso2":"mz","ioc":"MOZ","capital":"Maputo","region":"Africa","population":"35,631,653","area":"801,590 km²","gdp":"$23.54 billion","olympicMedals":"2 Medals","nationalSymbol":"Rifle, hoe, and book","popNum":35631653,"areaNum":801590.0,"gdpNum":23540000000,"tier":"medium"},{"name":"Myanmar","iso2":"mm","ioc":"MYA","capital":"Nay Pyi Taw / Yangon","region":"Asia","population":"54,850,648","area":"676,578 km²","gdp":"$84.50 billion","olympicMedals":"0 Medals","nationalSymbol":"Chinthe (mythical lion)","popNum":54850648,"areaNum":676578.0,"gdpNum":84500000000,"tier":"medium"},{"name":"Namibia","iso2":"na","ioc":"NAM","capital":"Windhoek","region":"Africa","population":"3,092,816","area":"825,615 km²","gdp":"$15.08 billion","olympicMedals":"5 Medals","nationalSymbol":"Oryx (antelope)","popNum":3092816,"areaNum":825615.0,"gdpNum":15080000000,"tier":"hard"},{"name":"Nauru","iso2":"nr","ioc":"NRO","capital":"no official capital","region":"Oceania","population":"12,025","area":"21 km²","gdp":"$176.04 million","olympicMedals":"0 Medals","nationalSymbol":"Frigatebird, calophyllum flower","popNum":12025,"areaNum":21.0,"gdpNum":176040000,"tier":"hard"},{"name":"Nepal","iso2":"np","ioc":"NEP","capital":"Kathmandu","region":"Asia","population":"29,618,118","area":"147,181 km²","gdp":"$45.49 billion","olympicMedals":"0 Medals","nationalSymbol":"Rhododendron blossom","popNum":29618118,"areaNum":147181.0,"gdpNum":45490000000,"tier":"medium"},{"name":"Netherlands","iso2":"nl","ioc":"NED","capital":"Amsterdam","region":"Europe","population":"18,087,118","area":"41,850 km²","gdp":"$1.32 trillion","olympicMedals":"524 Medals","nationalSymbol":"Lion, daisy","popNum":18087118,"areaNum":41850.0,"gdpNum":1320000000000,"tier":"easy"},{"name":"New Zealand","iso2":"nz","ioc":"NZL","capital":"Wellington","region":"Oceania","population":"5,324,700","area":"270,467 km²","gdp":"$264.06 billion","olympicMedals":"166 Medals","nationalSymbol":"Southern Cross constellation (four five-pointed stars), kiwi (bird), silver fern","popNum":5324700,"areaNum":270467.0,"gdpNum":264060000000,"tier":"easy"},{"name":"Nicaragua","iso2":"ni","ioc":"NCA","capital":"Managua","region":"Americas","population":"7,007,502","area":"130,373 km²","gdp":"$22.24 billion","olympicMedals":"0 Medals","nationalSymbol":"Turquoise-browed motmot (bird)","popNum":7007502,"areaNum":130373.0,"gdpNum":22240000000,"tier":"medium"},{"name":"Niger","iso2":"ne","ioc":"NIG","capital":"Niamey","region":"Africa","population":"27,917,831","area":"1,267,000 km²","gdp":"$21.23 billion","olympicMedals":"2 Medals","nationalSymbol":"Zebu","popNum":27917831,"areaNum":1267000.0,"gdpNum":21230000000,"tier":"medium"},{"name":"Nigeria","iso2":"ng","ioc":"NGR","capital":"Abuja","region":"Africa","population":"237,527,782","area":"923,768 km²","gdp":"$290.79 billion","olympicMedals":"27 Medals","nationalSymbol":"Eagle","popNum":237527782,"areaNum":923768.0,"gdpNum":290790000000,"tier":"easy"},{"name":"North Korea","iso2":"kp","ioc":"PRK","capital":"Pyongyang","region":"Asia","population":"26,571,036","area":"120,538 km²","gdp":"$16.447 billion","olympicMedals":"63 Medals","nationalSymbol":"Red star, chollima (winged horse)","popNum":26571036,"areaNum":120538.0,"gdpNum":16447000000,"tier":"medium"},{"name":"North Macedonia","iso2":"mk","ioc":"MKD","capital":"Skopje","region":"Europe","population":"1,820,509","area":"25,713 km²","gdp":"$20.22 billion","olympicMedals":"2 Medals","nationalSymbol":"Eight-rayed sun","popNum":1820509,"areaNum":25713.0,"gdpNum":20220000000,"tier":"hard"},{"name":"Norway","iso2":"no","ioc":"NOR","capital":"Oslo","region":"Europe","population":"5,610,870","area":"323,802 km²","gdp":"$530.76 billion","olympicMedals":"616 Medals","nationalSymbol":"Lion","popNum":5610870,"areaNum":323802.0,"gdpNum":530760000000,"tier":"easy"},{"name":"Oman","iso2":"om","ioc":"OMA","capital":"Muscat","region":"Asia","population":"5,494,691","area":"309,500 km²","gdp":"$109.73 billion","olympicMedals":"0 Medals","nationalSymbol":"Khanjar dagger on top of two crossed swords","popNum":5494691,"areaNum":309500.0,"gdpNum":109730000000,"tier":"medium"},{"name":"Pakistan","iso2":"pk","ioc":"PAK","capital":"Islamabad","region":"Asia","population":"255,219,554","area":"881,912 km²","gdp":"$408.63 billion","olympicMedals":"11 Medals","nationalSymbol":"Five-pointed star between the horns of a waxing crescent moon, jasmine","popNum":255219554,"areaNum":881912.0,"gdpNum":408630000000,"tier":"easy"},{"name":"Palau","iso2":"pw","ioc":"PLW","capital":"Ngerulmud","region":"Oceania","population":"17,663","area":"459 km²","gdp":"$351.68 million","olympicMedals":"0 Medals","nationalSymbol":"Bai (native meeting house)","popNum":17663,"areaNum":459.0,"gdpNum":351680000,"tier":"hard"},{"name":"Palestine","iso2":"ps","ioc":"PLE","capital":"Ramallah","region":"Asia","population":"5,413,596","area":"6,220 km²","gdp":"$17.17 billion","olympicMedals":"0 Medals","nationalSymbol":"Official NOC emblem & colors","popNum":5413596,"areaNum":6220.0,"gdpNum":17170000000,"tier":"medium"},{"name":"Panama","iso2":"pa","ioc":"PAN","capital":"Panama City","region":"Americas","population":"4,571,189","area":"75,417 km²","gdp":"$90.70 billion","olympicMedals":"4 Medals","nationalSymbol":"Harpy eagle","popNum":4571189,"areaNum":75417.0,"gdpNum":90700000000,"tier":"medium"},{"name":"Papua New Guinea","iso2":"pg","ioc":"PNG","capital":"Port Moresby","region":"Oceania","population":"10,762,817","area":"462,840 km²","gdp":"$33.11 billion","olympicMedals":"0 Medals","nationalSymbol":"Bird of paradise","popNum":10762817,"areaNum":462840.0,"gdpNum":33110000000,"tier":"medium"},{"name":"Paraguay","iso2":"py","ioc":"PAR","capital":"Asunción","region":"Americas","population":"7,013,078","area":"406,752 km²","gdp":"$49.28 billion","olympicMedals":"1 Medals","nationalSymbol":"Lion","popNum":7013078,"areaNum":406752.0,"gdpNum":49280000000,"tier":"medium"},{"name":"Peru","iso2":"pe","ioc":"PER","capital":"Lima","region":"Americas","population":"34,576,665","area":"1,285,216 km²","gdp":"$334.85 billion","olympicMedals":"5 Medals","nationalSymbol":"Vicuna (a camelid related to the llama)","popNum":34576665,"areaNum":1285216.0,"gdpNum":334850000000,"tier":"easy"},{"name":"Philippines","iso2":"ph","ioc":"PHI","capital":"Manila","region":"Asia","population":"116,786,962","area":"342,353 km²","gdp":"$487.09 billion","olympicMedals":"18 Medals","nationalSymbol":"Three stars and sun, Philippine eagle","popNum":116786962,"areaNum":342353.0,"gdpNum":487090000000,"tier":"easy"},{"name":"Poland","iso2":"pl","ioc":"POL","capital":"Warsaw","region":"Europe","population":"36,415,130","area":"312,679 km²","gdp":"$1.04 trillion","olympicMedals":"335 Medals","nationalSymbol":"White crowned eagle","popNum":36415130,"areaNum":312679.0,"gdpNum":1040000000000,"tier":"easy"},{"name":"Portugal","iso2":"pt","ioc":"POR","capital":"Lisbon","region":"Europe","population":"11,405,627","area":"92,090 km²","gdp":"$348.64 billion","olympicMedals":"32 Medals","nationalSymbol":"Armillary sphere (a spherical astrolabe for modeling objects in the sky)","popNum":11405627,"areaNum":92090.0,"gdpNum":348640000000,"tier":"easy"},{"name":"Puerto Rico","iso2":"pr","ioc":"PUR","capital":"San Juan","region":"Americas","population":"3,184,835","area":"8,870 km²","gdp":"$129.37 billion","olympicMedals":"12 Medals","nationalSymbol":"Puerto Rican spindalis (bird), coqui (frog)","popNum":3184835,"areaNum":8870.0,"gdpNum":129370000000,"tier":"medium"},{"name":"Qatar","iso2":"qa","ioc":"QAT","capital":"Doha","region":"Asia","population":"2,873,401","area":"11,586 km²","gdp":"$215.56 billion","olympicMedals":"9 Medals","nationalSymbol":"A white serrated band with nine white points on top of a maroon field","popNum":2873401,"areaNum":11586.0,"gdpNum":215560000000,"tier":"easy"},{"name":"Republic of the Congo","iso2":"cg","ioc":"CGO","capital":"Brazzaville","region":"Africa","population":"6,484,437","area":"342,000 km²","gdp":"$16.31 billion","olympicMedals":"0 Medals","nationalSymbol":"Lion, elephant","popNum":6484437,"areaNum":342000.0,"gdpNum":16310000000,"tier":"medium"},{"name":"Romania","iso2":"ro","ioc":"ROU","capital":"Bucharest","region":"Europe","population":"19,042,237","area":"238,391 km²","gdp":"$431.70 billion","olympicMedals":"318 Medals","nationalSymbol":"Golden eagle","popNum":19042237,"areaNum":238391.0,"gdpNum":431700000000,"tier":"easy"},{"name":"Russia","iso2":"ru","ioc":"RUS","capital":"Moscow","region":"Europe","population":"143,513,328","area":"17,098,242 km²","gdp":"$2.56 trillion","olympicMedals":"539 Medals","nationalSymbol":"Bear, double-headed eagle","popNum":143513328,"areaNum":17098242.0,"gdpNum":2560000000000,"tier":"easy"},{"name":"Rwanda","iso2":"rw","ioc":"RWA","capital":"Kigali","region":"Africa","population":"14,569,341","area":"26,338 km²","gdp":"$16.37 billion","olympicMedals":"0 Medals","nationalSymbol":"Traditional woven basket with peaked lid","popNum":14569341,"areaNum":26338.0,"gdpNum":16370000000,"tier":"medium"},{"name":"Saint Kitts and Nevis","iso2":"kn","ioc":"SKN","capital":"Basseterre","region":"Americas","population":"46,922","area":"261 km²","gdp":"$1.17 billion","olympicMedals":"0 Medals","nationalSymbol":"Brown pelican, royal poinciana (flamboyant) tree","popNum":46922,"areaNum":261.0,"gdpNum":1170000000,"tier":"hard"},{"name":"Saint Lucia","iso2":"lc","ioc":"LCA","capital":"Castries","region":"Americas","population":"180,149","area":"616 km²","gdp":"$2.66 billion","olympicMedals":"2 Medals","nationalSymbol":"Twin pitons (volcanic peaks), Saint Lucia parrot","popNum":180149,"areaNum":616.0,"gdpNum":2660000000,"tier":"hard"},{"name":"Saint Vincent and the Grenadines","iso2":"vc","ioc":"VIN","capital":"Kingstown","region":"Americas","population":"99,924","area":"389 km²","gdp":"$1.20 billion","olympicMedals":"0 Medals","nationalSymbol":"Saint Vincent parrot","popNum":99924,"areaNum":389.0,"gdpNum":1200000000,"tier":"hard"},{"name":"Samoa","iso2":"ws","ioc":"SAM","capital":"Apia","region":"Oceania","population":"219,306","area":"2,842 km²","gdp":"$1.29 billion","olympicMedals":"1 Medals","nationalSymbol":"Southern Cross constellation (five five-pointed stars)","popNum":219306,"areaNum":2842.0,"gdpNum":1290000000,"tier":"hard"},{"name":"San Marino","iso2":"sm","ioc":"SMR","capital":"San Marino (city)","region":"Europe","population":"34,109","area":"61 km²","gdp":"$2.03 billion","olympicMedals":"3 Medals","nationalSymbol":"Three peaks, each displaying a tower","popNum":34109,"areaNum":61.0,"gdpNum":2030000000,"tier":"hard"},{"name":"Saudi Arabia","iso2":"sa","ioc":"KSA","capital":"Riyadh","region":"Asia","population":"36,973,555","area":"2,149,690 km²","gdp":"$1.27 trillion","olympicMedals":"4 Medals","nationalSymbol":"Palm tree over two crossed swords","popNum":36973555,"areaNum":2149690.0,"gdpNum":1270000000000,"tier":"easy"},{"name":"Senegal","iso2":"sn","ioc":"SEN","capital":"Dakar","region":"Africa","population":"18,931,966","area":"196,722 km²","gdp":"$42.49 billion","olympicMedals":"1 Medals","nationalSymbol":"Lion","popNum":18931966,"areaNum":196722.0,"gdpNum":42490000000,"tier":"medium"},{"name":"Serbia","iso2":"rs","ioc":"SRB","capital":"Belgrade (Beograd)","region":"Europe","population":"6,549,901","area":"88,361 km²","gdp":"$101.55 billion","olympicMedals":"28 Medals","nationalSymbol":"White double-headed eagle","popNum":6549901,"areaNum":88361.0,"gdpNum":101550000000,"tier":"medium"},{"name":"Seychelles","iso2":"sc","ioc":"SEY","capital":"Victoria","region":"Africa","population":"122,730","area":"452 km²","gdp":"$2.39 billion","olympicMedals":"0 Medals","nationalSymbol":"Coco de mer (sea coconut)","popNum":122730,"areaNum":452.0,"gdpNum":2390000000,"tier":"hard"},{"name":"Sierra Leone","iso2":"sl","ioc":"SLE","capital":"Freetown","region":"Africa","population":"8,819,794","area":"71,740 km²","gdp":"$7.46 billion","olympicMedals":"0 Medals","nationalSymbol":"Lion","popNum":8819794,"areaNum":71740.0,"gdpNum":7460000000,"tier":"medium"},{"name":"Singapore","iso2":"sg","ioc":"SGP","capital":"Singapore","region":"Asia","population":"6,111,175","area":"710 km²","gdp":"$603.87 billion","olympicMedals":"6 Medals","nationalSymbol":"Lion, merlion (mythical half-lion, half-fish creature), orchid","popNum":6111175,"areaNum":710.0,"gdpNum":603870000000,"tier":"easy"},{"name":"Slovakia","iso2":"sk","ioc":"SVK","capital":"Bratislava","region":"Europe","population":"5,414,429","area":"49,037 km²","gdp":"$154.53 billion","olympicMedals":"43 Medals","nationalSymbol":"Double-barred cross (Cross of St. Cyril and St. Methodius) over three peaks","popNum":5414429,"areaNum":49037.0,"gdpNum":154530000000,"tier":"medium"},{"name":"Slovenia","iso2":"si","ioc":"SLO","capital":"Ljubljana","region":"Europe","population":"2,132,979","area":"20,273 km²","gdp":"$80.42 billion","olympicMedals":"59 Medals","nationalSymbol":"Mount Triglav","popNum":2132979,"areaNum":20273.0,"gdpNum":80420000000,"tier":"medium"},{"name":"Solomon Islands","iso2":"sb","ioc":"SOL","capital":"Honiara","region":"Oceania","population":"838,645","area":"28,896 km²","gdp":"$1.75 billion","olympicMedals":"0 Medals","nationalSymbol":"Official NOC emblem & colors","popNum":838645,"areaNum":28896.0,"gdpNum":1750000000,"tier":"hard"},{"name":"Somalia","iso2":"so","ioc":"SOM","capital":"Mogadishu","region":"Africa","population":"19,654,739","area":"637,657 km²","gdp":"$13.23 billion","olympicMedals":"0 Medals","nationalSymbol":"Leopard","popNum":19654739,"areaNum":637657.0,"gdpNum":13230000000,"tier":"medium"},{"name":"South Africa","iso2":"za","ioc":"RSA","capital":"Pretoria / Cape Town","region":"Africa","population":"64,747,319","area":"1,221,037 km²","gdp":"$449.66 billion","olympicMedals":"95 Medals","nationalSymbol":"Springbok (antelope), king protea flower","popNum":64747319,"areaNum":1221037.0,"gdpNum":449660000000,"tier":"easy"},{"name":"South Korea","iso2":"kr","ioc":"KOR","capital":"Seoul","region":"Asia","population":"51,684,564","area":"100,210 km²","gdp":"$1.88 trillion","olympicMedals":"409 Medals","nationalSymbol":"Taegeuk (yin-yang symbol), Rose of Sharon (Hibiscus syriacus), Siberian tiger","popNum":51684564,"areaNum":100210.0,"gdpNum":1880000000000,"tier":"easy"},{"name":"South Sudan","iso2":"ss","ioc":"SSD","capital":"Juba","region":"Africa","population":"12,188,788","area":"619,745 km²","gdp":"$12.00 billion","olympicMedals":"0 Medals","nationalSymbol":"African fish eagle","popNum":12188788,"areaNum":619745.0,"gdpNum":12000000000,"tier":"medium"},{"name":"Spain","iso2":"es","ioc":"ESP","capital":"Madrid","region":"Europe","population":"49,359,198","area":"505,992 km²","gdp":"$1.91 trillion","olympicMedals":"195 Medals","nationalSymbol":"Pillars of Hercules","popNum":49359198,"areaNum":505992.0,"gdpNum":1910000000000,"tier":"easy"},{"name":"Sri Lanka","iso2":"lk","ioc":"SRI","capital":"Colombo / Sri Jayewardenepura Kotte","region":"Asia","population":"21,756,000","area":"65,610 km²","gdp":"$108.83 billion","olympicMedals":"2 Medals","nationalSymbol":"Lion, water lily","popNum":21756000,"areaNum":65610.0,"gdpNum":108830000000,"tier":"medium"},{"name":"Sudan","iso2":"sd","ioc":"SUD","capital":"Khartoum","region":"Africa","population":"51,662,147","area":"1,886,068 km²","gdp":"$60.16 billion","olympicMedals":"1 Medals","nationalSymbol":"Secretary bird","popNum":51662147,"areaNum":1886068.0,"gdpNum":60160000000,"tier":"medium"},{"name":"Suriname","iso2":"sr","ioc":"SUR","capital":"Paramaribo","region":"Americas","population":"639,850","area":"163,820 km²","gdp":"$4.75 billion","olympicMedals":"2 Medals","nationalSymbol":"Royal palm, faya lobi (flower)","popNum":639850,"areaNum":163820.0,"gdpNum":4750000000,"tier":"hard"},{"name":"Sweden","iso2":"se","ioc":"SWE","capital":"Stockholm","region":"Europe","population":"10,596,620","area":"450,295 km²","gdp":"$676.54 billion","olympicMedals":"709 Medals","nationalSymbol":"Three crowns, lion","popNum":10596620,"areaNum":450295.0,"gdpNum":676540000000,"tier":"easy"},{"name":"Switzerland","iso2":"ch","ioc":"SUI","capital":"Bern","region":"Europe","population":"9,087,659","area":"41,284 km²","gdp":"$1.04 trillion","olympicMedals":"403 Medals","nationalSymbol":"Swiss cross (white cross on red field)","popNum":9087659,"areaNum":41284.0,"gdpNum":1040000000000,"tier":"easy"},{"name":"Syria","iso2":"sy","ioc":"SYR","capital":"Damascus","region":"Asia","population":"25,731,836","area":"185,180 km²","gdp":"$23.74 billion","olympicMedals":"4 Medals","nationalSymbol":"Northern bald ibis","popNum":25731836,"areaNum":185180.0,"gdpNum":23740000000,"tier":"medium"},{"name":"São Tomé and Príncipe","iso2":"st","ioc":"STP","capital":"Sao Tome","region":"Africa","population":"240,254","area":"964 km²","gdp":"$971.56 million","olympicMedals":"0 Medals","nationalSymbol":"Palm tree","popNum":240254,"areaNum":964.0,"gdpNum":971560000,"tier":"hard"},{"name":"Tajikistan","iso2":"tj","ioc":"TJK","capital":"Dushanbe","region":"Asia","population":"10,786,734","area":"143,100 km²","gdp":"$17.66 billion","olympicMedals":"7 Medals","nationalSymbol":"Arc of seven five-pointed stars over a crown, Marco Polo sheep","popNum":10786734,"areaNum":143100.0,"gdpNum":17660000000,"tier":"medium"},{"name":"Tanzania","iso2":"tz","ioc":"TAN","capital":"Dodoma","region":"Africa","population":"70,545,865","area":"945,087 km²","gdp":"$95.90 billion","olympicMedals":"2 Medals","nationalSymbol":"Uhuru (freedom) torch, giraffe","popNum":70545865,"areaNum":945087.0,"gdpNum":95900000000,"tier":"medium"},{"name":"Thailand","iso2":"th","ioc":"THA","capital":"Bangkok","region":"Asia","population":"71,619,863","area":"513,120 km²","gdp":"$576.95 billion","olympicMedals":"41 Medals","nationalSymbol":"Garuda (mythical half-man, half-bird figure), elephant","popNum":71619863,"areaNum":513120.0,"gdpNum":576950000000,"tier":"easy"},{"name":"The Gambia","iso2":"gm","ioc":"GAM","capital":"Banjul","region":"Africa","population":"2,822,093","area":"10,689 km²","gdp":"$2.80 billion","olympicMedals":"0 Medals","nationalSymbol":"Lion","popNum":2822093,"areaNum":10689.0,"gdpNum":2800000000,"tier":"hard"},{"name":"Timor-Leste","iso2":"tl","ioc":"TLS","capital":"Dili","region":"Asia","population":"1,418,517","area":"14,874 km²","gdp":"$2.00 billion","olympicMedals":"0 Medals","nationalSymbol":"Mount Ramelau","popNum":1418517,"areaNum":14874.0,"gdpNum":2000000000,"tier":"hard"},{"name":"Togo","iso2":"tg","ioc":"TOG","capital":"Lome","region":"Africa","population":"8,591,626","area":"56,785 km²","gdp":"$11.89 billion","olympicMedals":"1 Medals","nationalSymbol":"Lion","popNum":8591626,"areaNum":56785.0,"gdpNum":11890000000,"tier":"medium"},{"name":"Tonga","iso2":"to","ioc":"TGA","capital":"Nuku'alofa","region":"Oceania","population":"103,742","area":"747 km²","gdp":"$683.97 million","olympicMedals":"1 Medals","nationalSymbol":"Red cross on white field","popNum":103742,"areaNum":747.0,"gdpNum":683970000,"tier":"hard"},{"name":"Trinidad and Tobago","iso2":"tt","ioc":"TTO","capital":"Port of Spain","region":"Americas","population":"1,367,764","area":"5,130 km²","gdp":"$25.93 billion","olympicMedals":"19 Medals","nationalSymbol":"Scarlet ibis (bird of Trinidad), cocrico (bird of Tobago), chaconia flower","popNum":1367764,"areaNum":5130.0,"gdpNum":25930000000,"tier":"hard"},{"name":"Tunisia","iso2":"tn","ioc":"TUN","capital":"Tunis","region":"Africa","population":"12,348,573","area":"163,610 km²","gdp":"$57.28 billion","olympicMedals":"18 Medals","nationalSymbol":"Red crescent moon and five-pointed star in a white circle","popNum":12348573,"areaNum":163610.0,"gdpNum":57280000000,"tier":"medium"},{"name":"Turkey","iso2":"tr","ioc":"TUR","capital":"Ankara","region":"Asia","population":"85,878,556","area":"783,562 km²","gdp":"$1.60 trillion","olympicMedals":"111 Medals","nationalSymbol":"Vertical crescent moon with adjacent five-pointed star","popNum":85878556,"areaNum":783562.0,"gdpNum":1600000000000,"tier":"easy"},{"name":"Turkmenistan","iso2":"tm","ioc":"TKM","capital":"Ashgabat (Ashkhabad)","region":"Asia","population":"7,618,847","area":"488,100 km²","gdp":"$49.83 billion","olympicMedals":"1 Medals","nationalSymbol":"Akhal-Teke horse","popNum":7618847,"areaNum":488100.0,"gdpNum":49830000000,"tier":"medium"},{"name":"Tuvalu","iso2":"tv","ioc":"TUV","capital":"Funafuti","region":"Oceania","population":"9,492","area":"26 km²","gdp":"$70.23 million","olympicMedals":"0 Medals","nationalSymbol":"Maneapa (native meeting house)","popNum":9492,"areaNum":26.0,"gdpNum":70230000,"tier":"hard"},{"name":"Uganda","iso2":"ug","ioc":"UGA","capital":"Kampala","region":"Africa","population":"51,384,894","area":"241,550 km²","gdp":"$61.99 billion","olympicMedals":"13 Medals","nationalSymbol":"Grey crowned crane","popNum":51384894,"areaNum":241550.0,"gdpNum":61990000000,"tier":"medium"},{"name":"Ukraine","iso2":"ua","ioc":"UKR","capital":"Kyiv","region":"Europe","population":"38,980,376","area":"603,500 km²","gdp":"$214.23 billion","olympicMedals":"160 Medals","nationalSymbol":"Tryzub (trident), sunflower","popNum":38980376,"areaNum":603500.0,"gdpNum":214230000000,"tier":"easy"},{"name":"United Arab Emirates","iso2":"ae","ioc":"UAE","capital":"Abu Dhabi","region":"Asia","population":"11,513,149","area":"83,600 km²","gdp":"$614.40 billion","olympicMedals":"2 Medals","nationalSymbol":"Golden falcon","popNum":11513149,"areaNum":83600.0,"gdpNum":614400000000,"tier":"easy"},{"name":"United States","iso2":"us","ioc":"USA","capital":"Washington, D.C.","region":"Americas","population":"341,784,857","area":"9,372,610 km²","gdp":"$30.77 trillion","olympicMedals":"3,137 Medals","nationalSymbol":"Bald eagle","popNum":341784857,"areaNum":9372610.0,"gdpNum":30770000000000,"tier":"easy"},{"name":"Uruguay","iso2":"uy","ioc":"URU","capital":"Montevideo","region":"Americas","population":"3,384,688","area":"181,034 km²","gdp":"$85.35 billion","olympicMedals":"10 Medals","nationalSymbol":"Sun of May (a sun-with-face symbol)","popNum":3384688,"areaNum":181034.0,"gdpNum":85350000000,"tier":"medium"},{"name":"Uzbekistan","iso2":"uz","ioc":"UZB","capital":"Tashkent (Toshkent)","region":"Asia","population":"37,053,428","area":"447,400 km²","gdp":"$169.07 billion","olympicMedals":"50 Medals","nationalSymbol":"Khumo (mythical bird)","popNum":37053428,"areaNum":447400.0,"gdpNum":169070000000,"tier":"medium"},{"name":"Vanuatu","iso2":"vu","ioc":"VAN","capital":"Port-Vila (on Efate)","region":"Oceania","population":"335,169","area":"12,189 km²","gdp":"$1.34 billion","olympicMedals":"0 Medals","nationalSymbol":"Boar's tusk with crossed fern fronds","popNum":335169,"areaNum":12189.0,"gdpNum":1340000000,"tier":"hard"},{"name":"Venezuela","iso2":"ve","ioc":"VEN","capital":"Caracas","region":"Americas","population":"28,516,896","area":"916,445 km²","gdp":"$99.66 billion","olympicMedals":"19 Medals","nationalSymbol":"Troupial (bird)","popNum":28516896,"areaNum":916445.0,"gdpNum":99660000000,"tier":"medium"},{"name":"Vietnam","iso2":"vn","ioc":"VIE","capital":"Hanoi (Ha Noi)","region":"Asia","population":"101,598,527","area":"331,212 km²","gdp":"$514.70 billion","olympicMedals":"5 Medals","nationalSymbol":"Five-pointed yellow star on a red field, lotus blossom","popNum":101598527,"areaNum":331212.0,"gdpNum":514700000000,"tier":"easy"},{"name":"Virgin Islands","iso2":"vi","ioc":"ISV","capital":"Charlotte Amalie","region":"Americas","population":"103,792","area":"347 km²","gdp":"$4.67 billion","olympicMedals":"1 Medals","nationalSymbol":"Official NOC emblem & colors","popNum":103792,"areaNum":347.0,"gdpNum":4670000000,"tier":"hard"},{"name":"Yemen","iso2":"ye","ioc":"YEM","capital":"Sanaa","region":"Asia","population":"41,773,878","area":"527,968 km²","gdp":"$21.61 billion","olympicMedals":"0 Medals","nationalSymbol":"Golden eagle","popNum":41773878,"areaNum":527968.0,"gdpNum":21610000000,"tier":"medium"},{"name":"Zambia","iso2":"zm","ioc":"ZAM","capital":"Lusaka","region":"Africa","population":"21,913,874","area":"752,612 km²","gdp":"$31.28 billion","olympicMedals":"3 Medals","nationalSymbol":"African fish eagle","popNum":21913874,"areaNum":752612.0,"gdpNum":31280000000,"tier":"medium"},{"name":"Zimbabwe","iso2":"zw","ioc":"ZIM","capital":"Harare","region":"Africa","population":"16,950,795","area":"390,757 km²","gdp":"$48.76 billion","olympicMedals":"8 Medals","nationalSymbol":"Zimbabwe bird symbol, African fish eagle, flame lily","popNum":16950795,"areaNum":390757.0,"gdpNum":48760000000,"tier":"medium"}];
+
+  // ==================== PERSISTENT STATE (localStorage) ====================
+  const STORAGE_KEY = "usman_world_flag_fact_master_v1";
+  const DEFAULT_STORE = {
+    bestScore: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    unlocked: [],
+    sound: true,
+    bgMotion: true,
+    difficulty: "all",
+    subMode: "quick",
+    gamesPlayed: 0,
+    totalCorrect: 0
+  };
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_STORE };
+      const parsed = JSON.parse(raw);
+      return {
+        ...DEFAULT_STORE,
+        ...parsed,
+        unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : []
+      };
+    } catch (e) {
+      return { ...DEFAULT_STORE };
+    }
+  }
+
+  let store = loadStore();
+  let unlockedSet = new Set(store.unlocked);
+
+  function saveStore() {
+    store.unlocked = Array.from(unlockedSet);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (e) { /* ignore storage quota/private mode */ }
+  }
+
+  // ==================== SYNTHESIZED WEB AUDIO ENGINE ====================
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!store.sound) return null;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function playTone(freq, dur, type = "sine", vol = 0.12, delay = 0, slideTo = null) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+
+  const SFX = {
+    click() { playTone(520, 0.055, "triangle", 0.09, 0, 290); },
+    win() {
+      playTone(523.25, 0.11, "triangle", 0.12, 0);
+      playTone(659.25, 0.12, "triangle", 0.12, 0.065);
+      playTone(783.99, 0.18, "sine", 0.13, 0.13);
+    },
+    streak() {
+      playTone(587.33, 0.09, "triangle", 0.12, 0);
+      playTone(739.99, 0.09, "triangle", 0.12, 0.06);
+      playTone(880.0, 0.11, "triangle", 0.13, 0.12);
+      playTone(1174.66, 0.24, "sine", 0.14, 0.18);
+    },
+    error() {
+      playTone(190, 0.14, "sawtooth", 0.09, 0, 130);
+      playTone(140, 0.18, "sawtooth", 0.08, 0.09, 95);
+    },
+    flip() { playTone(320, 0.08, "sine", 0.06, 0, 540); },
+    finish() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.22, "triangle", 0.12, i * 0.08));
+    }
+  };
+
+  // ==================== 3D BACKGROUND (WIREFRAME GLOBE + STARFIELD) ====================
+  const bgCanvas = document.getElementById("bg-canvas");
+  const bgCtx = bgCanvas.getContext("2d");
+  let bgW = 0, bgH = 0, bgDpr = 1;
+  const stars = Array.from({ length: 68 }, () => ({
+    x: (Math.random() - 0.5) * 2,
+    y: (Math.random() - 0.5) * 2,
+    z: Math.random() * 1.6 + 0.3,
+    r: Math.random() * 1.6 + 0.5,
+    hue: Math.random() > 0.72 ? "#f5c451" : "#7dd3fc"
+  }));
+
+  function resizeCanvases() {
+    bgDpr = Math.min(window.devicePixelRatio || 1, 2);
+    bgW = window.innerWidth;
+    bgH = window.innerHeight;
+    bgCanvas.width = bgW * bgDpr;
+    bgCanvas.height = bgH * bgDpr;
+    bgCtx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+
+    fxCanvas.width = bgW * bgDpr;
+    fxCanvas.height = bgH * bgDpr;
+    fxCtx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+  }
+
+  let globeAngle = 0;
+  function renderBg() {
+    bgCtx.clearRect(0, 0, bgW, bgH);
+    const cx = bgW * 0.5;
+    const cy = bgH * 0.44;
+    const radius = Math.min(bgW, bgH) * 0.38;
+
+    // Drifting 3D starfield
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      if (store.bgMotion) {
+        s.z -= 0.0022;
+        if (s.z <= 0.15) {
+          s.z = 1.85;
+          s.x = (Math.random() - 0.5) * 2;
+          s.y = (Math.random() - 0.5) * 2;
+        }
+      }
+      const px = cx + (s.x / s.z) * (bgW * 0.42);
+      const py = cy + (s.y / s.z) * (bgH * 0.42);
+      const alpha = Math.min(0.75, (1.9 - s.z) * 0.45);
+      const sz = s.r / s.z;
+      if (px >= -5 && px <= bgW + 5 && py >= -5 && py <= bgH + 5) {
+        bgCtx.globalAlpha = alpha;
+        bgCtx.fillStyle = s.hue;
+        bgCtx.beginPath();
+        bgCtx.arc(px, py, Math.min(sz, 2.8), 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+    }
+
+    // Subtle 3D glowing wireframe globe
+    if (store.bgMotion) globeAngle += 0.0038;
+    const tilt = 0.34;
+    const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+
+    bgCtx.globalAlpha = 0.14;
+    bgCtx.strokeStyle = "#38bdf8";
+    bgCtx.lineWidth = 1;
+
+    // Outer glow ring
+    const grad = bgCtx.createRadialGradient(cx, cy, radius * 0.55, cx, cy, radius * 1.15);
+    grad.addColorStop(0, "rgba(56, 189, 248, 0.06)");
+    grad.addColorStop(0.85, "rgba(56, 189, 248, 0.09)");
+    grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+    bgCtx.globalAlpha = 1;
+    bgCtx.fillStyle = grad;
+    bgCtx.beginPath();
+    bgCtx.arc(cx, cy, radius * 1.15, 0, Math.PI * 2);
+    bgCtx.fill();
+
+    // Longitude meridians
+    bgCtx.strokeStyle = "rgba(56, 189, 248, 0.15)";
+    for (let m = 0; m < 8; m++) {
+      const lon = globeAngle + (m * Math.PI) / 8;
+      bgCtx.beginPath();
+      for (let step = 0; step <= 32; step++) {
+        const lat = -Math.PI / 2 + (step / 32) * Math.PI;
+        const x0 = Math.cos(lat) * Math.sin(lon);
+        const y0 = Math.sin(lat);
+        const z0 = Math.cos(lat) * Math.cos(lon);
+        const y1 = y0 * cosT - z0 * sinT;
+        const sx = cx + x0 * radius;
+        const sy = cy + y1 * radius;
+        if (step === 0) bgCtx.moveTo(sx, sy);
+        else bgCtx.lineTo(sx, sy);
+      }
+      bgCtx.stroke();
+    }
+
+    // Latitude parallels
+    bgCtx.strokeStyle = "rgba(245, 196, 81, 0.11)";
+    for (let l = -2; l <= 2; l++) {
+      const lat = (l * Math.PI) / 6;
+      bgCtx.beginPath();
+      for (let step = 0; step <= 36; step++) {
+        const lon = (step / 36) * Math.PI * 2 + globeAngle;
+        const x0 = Math.cos(lat) * Math.sin(lon);
+        const y0 = Math.sin(lat);
+        const z0 = Math.cos(lat) * Math.cos(lon);
+        const y1 = y0 * cosT - z0 * sinT;
+        const sx = cx + x0 * radius;
+        const sy = cy + y1 * radius;
+        if (step === 0) bgCtx.moveTo(sx, sy);
+        else bgCtx.lineTo(sx, sy);
+      }
+      bgCtx.stroke();
+    }
+    bgCtx.globalAlpha = 1;
+  }
+
+  // ==================== 3D CONFETTI / PARTICLE BURST ====================
+  const fxCanvas = document.getElementById("fx-canvas");
+  const fxCtx = fxCanvas.getContext("2d");
+  let particles = [];
+
+  function spawnConfetti(count = 36) {
+    const colors = ["#f5c451", "#38bdf8", "#10b981", "#f472b6", "#ffffff", "#a78bfa"];
+    const ox = bgW * 0.5;
+    const oy = bgH * 0.38;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 3.2 + Math.random() * 6.5;
+      particles.push({
+        x: ox, y: oy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 3.6,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: colors[i % colors.length],
+        life: 1
+      });
+    }
+  }
+
+  function renderFx() {
+    if (particles.length === 0) return;
+    fxCtx.clearRect(0, 0, bgW, bgH);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.22;
+      p.vx *= 0.985;
+      p.rot += p.vrot;
+      p.life -= 0.019;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      fxCtx.save();
+      fxCtx.globalAlpha = Math.max(0, p.life);
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      fxCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2)));
+      fxCtx.restore();
+    }
+    if (particles.length === 0) fxCtx.clearRect(0, 0, bgW, bgH);
+  }
+
+  function animLoop() {
+    if (!document.hidden) {
+      renderBg();
+      renderFx();
+    }
+    requestAnimationFrame(animLoop);
+  }
+  resizeCanvases();
+  window.addEventListener("resize", resizeCanvases);
+  requestAnimationFrame(animLoop);
+
+  // ==================== HIGH-DPI FLAG WITH SVG & 3D IOC CREST FALLBACK ====================
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function buildFlagMarkup(country, sizeClass = "") {
+    const iso = country.iso2.toLowerCase();
+    const pngUrl = `https://flagcdn.com/w640/${iso}.png`;
+    const svgUrl = `https://flagcdn.com/${iso}.svg`;
+    return `
+      <div class="flag-frame ${sizeClass}">
+        <img src="${pngUrl}" alt="${escapeHtml(country.name)} flag" loading="eager"
+          data-svg="${svgUrl}" data-ioc="${escapeHtml(country.ioc)}" data-reg="${escapeHtml(country.region)}"
+          onerror="window.__flagFallback(this)">
+        <div class="flag-sheen"></div>
+      </div>`;
+  }
+
+  window.__flagFallback = function(img) {
+    const step = img.dataset.step || "0";
+    if (step === "0" && img.dataset.svg) {
+      img.dataset.step = "1";
+      img.src = img.dataset.svg;
+    } else {
+      const parent = img.parentElement;
+      if (!parent) return;
+      parent.innerHTML = `
+        <div class="ioc-crest-fallback">
+          <div class="ioc-crest-code">${escapeHtml(img.dataset.ioc || "NOC")}</div>
+          <div class="ioc-crest-sub">${escapeHtml(img.dataset.reg || "World")}</div>
+        </div>
+        <div class="flag-sheen"></div>`;
+    }
+  };
+
+  // ==================== TOAST ====================
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2100);
+  }
+
+  // ==================== NAVIGATION & UI SYNC ====================
+  const views = {
+    home: document.getElementById("view-home"),
+    play: document.getElementById("view-play"),
+    album: document.getElementById("view-album"),
+    settings: document.getElementById("view-settings")
+  };
+  const bottomNav = document.getElementById("bottom-nav");
+  const btnHomeTop = document.getElementById("btn-home-top");
+
+  function switchView(name) {
+    stopRushTimer();
+    Object.entries(views).forEach(([k, el]) => el.classList.toggle("active", k === name));
+    const inGame = name === "play";
+    bottomNav.classList.toggle("hidden", inGame);
+    btnHomeTop.classList.toggle("hidden", !inGame);
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+    if (name === "home") syncHomeStats();
+    if (name === "album") renderAlbum();
+    if (name === "settings") syncSettingsUI();
+  }
+
+  function syncHomeStats() {
+    document.getElementById("stat-best").textContent = store.bestScore.toLocaleString();
+    document.getElementById("stat-streak").textContent = store.currentStreak;
+    document.getElementById("stat-stamps").textContent = `${unlockedSet.size}/206`;
+
+    const pool = getPool(store.difficulty);
+    document.getElementById("diff-count").textContent = `${pool.length} Nations`;
+    const subLabels = { quick: "10 Rounds", rush: "60s Blitz • x5 Combo", endless: "3 Hearts Survival" };
+    document.getElementById("submode-hint").textContent = subLabels[store.subMode] || "10 Rounds";
+
+    document.querySelectorAll("#submode-selector .seg-btn").forEach(b =>
+      b.classList.toggle("active", b.dataset.sub === store.subMode)
+    );
+    document.querySelectorAll("#diff-selector .seg-btn, #set-diff-selector .seg-btn").forEach(b => {
+      const on = b.dataset.diff === store.difficulty;
+      b.classList.toggle("active", on);
+      b.classList.toggle("gold-active", on && b.dataset.diff === "all");
+    });
+
+    const btnSound = document.getElementById("btn-sound");
+    btnSound.textContent = store.sound ? "🔊" : "🔇";
+    btnSound.classList.toggle("muted", !store.sound);
+  }
+
+  function syncSettingsUI() {
+    document.getElementById("set-sound-toggle").classList.toggle("on", store.sound);
+    document.getElementById("set-bg-toggle").classList.toggle("on", store.bgMotion);
+    document.getElementById("set-games").textContent = store.gamesPlayed;
+    document.getElementById("set-correct").textContent = store.totalCorrect;
+    document.getElementById("set-best-streak").textContent = store.bestStreak;
+    syncHomeStats();
+  }
+
+  // ==================== DIFFICULTY POOL HELPERS ====================
+  function getPool(diff) {
+    if (diff === "all") return COUNTRIES;
+    return COUNTRIES.filter(c => c.tier === diff);
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // ==================== GAME ENGINE ====================
+  let game = null;
+  let rushInterval = null;
+  let rushTimeout = null;
+
+  function stopRushTimer() {
+    if (rushInterval) { clearInterval(rushInterval); rushInterval = null; }
+    if (rushTimeout) { clearTimeout(rushTimeout); rushTimeout = null; }
+  }
+
+  function startGame(mode) {
+    SFX.click();
+    stopRushTimer();
+    const pool = shuffle(getPool(store.difficulty));
+    game = {
+      mode, // 'flag' | 'capital' | 'highlow'
+      subMode: store.subMode, // 'quick' | 'rush' | 'endless'
+      pool,
+      poolIdx: 0,
+      round: 0,
+      maxRounds: store.subMode === "quick" ? 10 : Infinity,
+      score: 0,
+      correctCount: 0,
+      answeredCount: 0,
+      streak: 0,
+      maxStreak: 0,
+      lives: 3,
+      timeLeft: 60.0,
+      newStamps: 0,
+      locked: false,
+      currentItem: null,
+      hlPair: null,
+      hlMetric: null
+    };
+
+    switchView("play");
+
+    // Toggle UI chrome for sub-mode
+    document.getElementById("hud-hearts").classList.toggle("hidden", game.subMode !== "endless");
+    document.getElementById("timer-container").classList.toggle("hidden", game.subMode !== "rush");
+    document.getElementById("quiz-container").classList.toggle("hidden", mode === "highlow");
+    document.getElementById("hl-container").classList.toggle("hidden", mode !== "highlow");
+
+    updateHud();
+
+    if (game.subMode === "rush") {
+      const startTs = performance.now();
+      const totalMs = 60000;
+      const fill = document.getElementById("timer-fill");
+      fill.style.width = "100%";
+      fill.classList.remove("warn", "danger");
+      rushInterval = setInterval(() => {
+        if (!game) return stopRushTimer();
+        const elapsed = performance.now() - startTs;
+        const rem = Math.max(0, (totalMs - elapsed) / 1000);
+        game.timeLeft = rem;
+        const pct = (rem / 60) * 100;
+        fill.style.width = pct + "%";
+        fill.classList.toggle("warn", rem <= 20 && rem > 10);
+        fill.classList.toggle("danger", rem <= 10);
+        document.getElementById("hud-progress").textContent = `⏱ ${Math.ceil(rem)}s`;
+        if (rem <= 0) {
+          stopRushTimer();
+          finishGame();
+        }
+      }, 80);
+    }
+
+    nextRound();
+  }
+
+  function nextCountryFromPool() {
+    if (game.poolIdx >= game.pool.length) {
+      game.pool = shuffle(getPool(store.difficulty));
+      game.poolIdx = 0;
+    }
+    return game.pool[game.poolIdx++];
+  }
+
+  function updateHud() {
+    if (!game) return;
+    if (game.subMode === "quick") {
+      document.getElementById("hud-progress").textContent = `${Math.min(game.round + 1, 10)} / 10`;
+    } else if (game.subMode === "endless") {
+      document.getElementById("hud-progress").textContent = `Round ${game.round + 1}`;
+    } else {
+      document.getElementById("hud-progress").textContent = `⏱ ${Math.ceil(game.timeLeft)}s`;
+    }
+
+    document.getElementById("hud-score").textContent = game.score.toLocaleString();
+    const mult = Math.min(5, 1 + Math.floor(game.streak / 2));
+    const comboEl = document.getElementById("hud-combo");
+    comboEl.textContent = game.streak > 0 ? `🔥 x${mult}` : "x1";
+    comboEl.classList.remove("pop");
+    void comboEl.offsetWidth;
+    if (game.streak > 0) comboEl.classList.add("pop");
+
+    if (game.subMode === "endless") {
+      const hearts = document.querySelectorAll("#hud-hearts .heart-3d");
+      hearts.forEach((h, i) => h.classList.toggle("lost", i >= game.lives));
+    }
+  }
+
+  function nextRound() {
+    if (!game) return;
+    if (game.subMode === "quick" && game.round >= 10) return finishGame();
+    if (game.subMode === "endless" && game.lives <= 0) return finishGame();
+    if (game.subMode === "rush" && game.timeLeft <= 0) return finishGame();
+
+    game.locked = false;
+    updateHud();
+
+    if (game.mode === "highlow") {
+      renderHigherLowerRound();
+    } else {
+      renderQuizRound();
+    }
+  }
+
+  // ==================== MODES 1 & 2: GUESS THE FLAG & CAPITAL MATCH ====================
+  function pickDistractors(target, count = 3) {
+    const pool = getPool(store.difficulty);
+    const sameRegion = pool.filter(c => c.ioc !== target.ioc && c.region === target.region && c.capital !== target.capital);
+    const others = pool.filter(c => c.ioc !== target.ioc && c.region !== target.region && c.capital !== target.capital);
+    const picked = [];
+    for (const c of shuffle(sameRegion)) {
+      if (picked.length < 2) picked.push(c);
+    }
+    for (const c of shuffle(others)) {
+      if (picked.length < count) picked.push(c);
+    }
+    // Safety fallback from all 206
+    if (picked.length < count) {
+      for (const c of shuffle(COUNTRIES)) {
+        if (c.ioc !== target.ioc && !picked.some(p => p.ioc === c.ioc) && c.capital !== target.capital) {
+          picked.push(c);
+          if (picked.length === count) break;
+        }
+      }
+    }
+    return picked;
+  }
+
+  function renderQuizRound() {
+    const target = nextCountryFromPool();
+    game.currentItem = target;
+    const options = shuffle([target, ...pickDistractors(target, 3)]);
+
+    const flipCard = document.getElementById("flip-card");
+    const front = document.getElementById("card-front");
+    const back = document.getElementById("card-back");
+    const btnNext = document.getElementById("btn-next-q");
+
+    btnNext.classList.add("hidden");
+    flipCard.classList.remove("flipped", "enter-spin");
+    front.classList.remove("correct-glow", "wrong-glow");
+    void flipCard.offsetWidth;
+    flipCard.classList.add("enter-spin");
+
+    if (game.mode === "flag") {
+      front.innerHTML = `
+        ${buildFlagMarkup(target)}
+        <div class="stage-prompt">Identify this NOC Nation</div>
+      `;
+    } else {
+      front.innerHTML = `
+        ${buildFlagMarkup(target, "small")}
+        <div class="capital-hero-name">${escapeHtml(target.name)}</div>
+        <div class="capital-hero-region">${escapeHtml(target.region)} • ${escapeHtml(target.ioc)}</div>
+        <div class="stage-prompt" style="margin-top:8px;">Select the Capital City</div>
+      `;
+    }
+
+    back.innerHTML = "";
+
+    const grid = document.getElementById("options-grid");
+    const letters = ["A", "B", "C", "D"];
+    grid.innerHTML = options.map((opt, idx) => {
+      const label = game.mode === "flag" ? opt.name : opt.capital;
+      return `
+        <button class="btn-3d-option" data-ioc="${escapeHtml(opt.ioc)}">
+          <span class="opt-key">${letters[idx]}</span>
+          <span class="opt-txt">${escapeHtml(label)}</span>
+        </button>`;
+    }).join("");
+
+    grid.querySelectorAll(".btn-3d-option").forEach(btn => {
+      btn.addEventListener("click", () => handleQuizAnswer(btn, target));
+    });
+  }
+
+  function handleQuizAnswer(clickedBtn, target) {
+    if (!game || game.locked) return;
+    game.locked = true;
+    game.answeredCount++;
+
+    const isCorrect = clickedBtn.dataset.ioc === target.ioc;
+    const allBtns = document.querySelectorAll("#options-grid .btn-3d-option");
+    allBtns.forEach(b => {
+      b.disabled = true;
+      if (b.dataset.ioc === target.ioc) b.classList.add("correct");
+    });
+    if (!isCorrect) clickedBtn.classList.add("wrong");
+
+    const front = document.getElementById("card-front");
+    front.classList.add(isCorrect ? "correct-glow" : "wrong-glow");
+
+    recordOutcome(isCorrect, target);
+
+    // Populate Fact Drop on back of 3D card
+    const back = document.getElementById("card-back");
+    back.innerHTML = `
+      <div class="fact-head">
+        <div class="fact-country">${escapeHtml(target.name)}</div>
+        <span class="fact-badge ${isCorrect ? "win" : "lose"}">${isCorrect ? "✓ FACT DROP" : "✕ CORRECT ANSWER"}</span>
+      </div>
+      <div class="fact-grid">
+        <div class="fact-item"><div class="fact-k">Capital</div><div class="fact-v">${escapeHtml(target.capital)}</div></div>
+        <div class="fact-item"><div class="fact-k">Region</div><div class="fact-v">${escapeHtml(target.region)} • ${escapeHtml(target.ioc)}</div></div>
+        <div class="fact-item"><div class="fact-k">Population</div><div class="fact-v">${escapeHtml(target.population)}</div></div>
+        <div class="fact-item"><div class="fact-k">Olympic Record</div><div class="fact-v">${escapeHtml(target.olympicMedals)}</div></div>
+        <div class="fact-item wide"><div class="fact-k">National Symbol</div><div class="fact-v">${escapeHtml(target.nationalSymbol)}</div></div>
+      </div>
+    `;
+
+    // Smooth 3D card flip to reveal Fact Drop
+    setTimeout(() => {
+      if (!game) return;
+      SFX.flip();
+      document.getElementById("flip-card").classList.add("flipped");
+    }, 240);
+
+    game.round++;
+    updateHud();
+
+    if (game.subMode === "rush") {
+      // Fast-paced 60s rush auto-advances after brief peek
+      rushTimeout = setTimeout(() => {
+        if (game && game.timeLeft > 0) nextRound();
+      }, 920);
+    } else {
+      const btnNext = document.getElementById("btn-next-q");
+      const isOver = (game.subMode === "quick" && game.round >= 10) || (game.subMode === "endless" && game.lives <= 0);
+      btnNext.textContent = isOver ? "View Results →" : "Next Country →";
+      btnNext.classList.remove("hidden");
+    }
+  }
+
+  // ==================== MODE 3: HIGHER OR LOWER ====================
+  const HL_METRICS = [
+    { key: "popNum", fmt: "population", label: "POPULATION" },
+    { key: "areaNum", fmt: "area", label: "TOTAL AREA" },
+    { key: "gdpNum", fmt: "gdp", label: "NOMINAL GDP" }
+  ];
+
+  function renderHigherLowerRound() {
+    const metric = HL_METRICS[Math.floor(Math.random() * HL_METRICS.length)];
+    const a = nextCountryFromPool();
+    let b = nextCountryFromPool();
+    let guard = 0;
+    while ((b.ioc === a.ioc || b[metric.key] === a[metric.key]) && guard < 20) {
+      b = nextCountryFromPool();
+      guard++;
+    }
+    game.hlPair = [a, b];
+    game.hlMetric = metric;
+
+    document.getElementById("hl-metric-title").textContent = metric.label;
+    document.getElementById("hl-feedback").classList.add("hidden");
+    document.getElementById("btn-next-hl").classList.add("hidden");
+
+    [a, b].forEach((c, idx) => {
+      const card = document.getElementById(`hl-card-${idx}`);
+      card.disabled = false;
+      card.className = `hl-card ${idx === 0 ? "left-angle" : "right-angle"}`;
+      const iso = c.iso2.toLowerCase();
+      card.innerHTML = `
+        <div class="hl-flag">
+          <img src="https://flagcdn.com/w640/${iso}.png" alt="${escapeHtml(c.name)} flag"
+            data-svg="https://flagcdn.com/${iso}.svg" data-ioc="${escapeHtml(c.ioc)}" data-reg="${escapeHtml(c.region)}"
+            onerror="window.__flagFallback(this)">
+          <div class="flag-sheen"></div>
+        </div>
+        <div>
+          <div class="hl-name">${escapeHtml(c.name)}</div>
+          <div class="hl-reg">${escapeHtml(c.region)} • ${escapeHtml(c.ioc)}</div>
+        </div>
+        <div class="hl-stat-box" id="hl-val-${idx}">TAP IF HIGHER</div>
+      `;
+    });
+  }
+
+  function handleHLChoice(idx) {
+    if (!game || game.locked) return;
+    game.locked = true;
+    game.answeredCount++;
+
+    const [a, b] = game.hlPair;
+    const m = game.hlMetric;
+    const winnerIdx = a[m.key] >= b[m.key] ? 0 : 1;
+    const isCorrect = idx === winnerIdx;
+
+    const c0 = document.getElementById("hl-card-0");
+    const c1 = document.getElementById("hl-card-1");
+    c0.disabled = true;
+    c1.disabled = true;
+
+    document.getElementById("hl-val-0").textContent = a[m.fmt];
+    document.getElementById("hl-val-1").textContent = b[m.fmt];
+    document.getElementById("hl-val-0").classList.add("revealed");
+    document.getElementById("hl-val-1").classList.add("revealed");
+
+    const cards = [c0, c1];
+    cards[winnerIdx].classList.add("correct");
+    if (!isCorrect) {
+      cards[idx].classList.add("wrong");
+    } else {
+      cards[1 - winnerIdx].classList.add("dim");
+    }
+
+    const winner = game.hlPair[winnerIdx];
+    recordOutcome(isCorrect, winner);
+
+    const fb = document.getElementById("hl-feedback");
+    const fbTxt = document.getElementById("hl-fb-text");
+    fb.classList.remove("hidden");
+    fbTxt.style.color = isCorrect ? "#6ee7b7" : "#fda4af";
+    fbTxt.textContent = isCorrect
+      ? `✓ Correct! ${winner.name} leads with ${winner[m.fmt]}.`
+      : `✕ ${winner.name} is higher (${winner[m.fmt]}).`;
+
+    game.round++;
+    updateHud();
+
+    if (game.subMode === "rush") {
+      rushTimeout = setTimeout(() => {
+        if (game && game.timeLeft > 0) nextRound();
+      }, 950);
+    } else {
+      const btnNext = document.getElementById("btn-next-hl");
+      const isOver = (game.subMode === "quick" && game.round >= 10) || (game.subMode === "endless" && game.lives <= 0);
+      btnNext.textContent = isOver ? "View Results →" : "Next Matchup →";
+      btnNext.classList.remove("hidden");
+    }
+  }
+
+  function recordOutcome(isCorrect, country) {
+    if (isCorrect) {
+      game.correctCount++;
+      game.streak++;
+      if (game.streak > game.maxStreak) game.maxStreak = game.streak;
+      const mult = Math.min(5, 1 + Math.floor((game.streak - 1) / 2));
+      game.score += 100 * mult;
+
+      store.currentStreak++;
+      store.totalCorrect++;
+      if (store.currentStreak > store.bestStreak) store.bestStreak = store.currentStreak;
+      if (game.score > store.bestScore) store.bestScore = game.score;
+
+      if (!unlockedSet.has(country.ioc)) {
+        unlockedSet.add(country.ioc);
+        game.newStamps++;
+        showToast(`★ Stamp Unlocked: ${country.name}`);
+      }
+
+      if (game.streak >= 3) {
+        SFX.streak();
+        spawnConfetti(42);
+      } else {
+        SFX.win();
+        spawnConfetti(16);
+      }
+    } else {
+      game.streak = 0;
+      store.currentStreak = 0;
+      if (game.subMode === "endless") game.lives = Math.max(0, game.lives - 1);
+      SFX.error();
+    }
+    saveStore();
+  }
+
+  function finishGame() {
+    if (!game) return;
+    stopRushTimer();
+    SFX.finish();
+    store.gamesPlayed++;
+    if (game.score > store.bestScore) store.bestScore = game.score;
+    saveStore();
+
+    const acc = game.answeredCount > 0 ? Math.round((game.correctCount / game.answeredCount) * 100) : 0;
+    const modeNames = { flag: "Guess the Flag", capital: "Capital Match", highlow: "Higher or Lower" };
+    const subNames = { quick: "10-Round Quick Play", rush: "60-Second Rush", endless: "Endless Survival" };
+
+    document.getElementById("sum-trophy").textContent = acc >= 80 ? "🏆" : acc >= 50 ? "🎖️" : "🌍";
+    document.getElementById("sum-title").textContent = acc >= 80 ? "Master Performance!" : acc >= 50 ? "Solid Run!" : "Keep Exploring!";
+    document.getElementById("sum-sub").textContent = `${modeNames[game.mode]} • ${subNames[game.subMode]}`;
+    document.getElementById("sum-score").textContent = game.score.toLocaleString();
+    document.getElementById("sum-acc").textContent = `${acc}%`;
+    document.getElementById("sum-streak").textContent = game.maxStreak;
+    document.getElementById("sum-new").textContent = `+${game.newStamps}`;
+
+    if (acc >= 70) spawnConfetti(60);
+    document.getElementById("modal-summary").classList.add("open");
+  }
+
+  // ==================== 3D PASSPORT STAMP ALBUM ====================
+  let albumRegion = "All";
+  let albumQuery = "";
+
+  function renderAlbum() {
+    const count = unlockedSet.size;
+    document.getElementById("album-counter").textContent = `${count} / 206`;
+    document.getElementById("album-bar").style.width = `${(count / 206) * 100}%`;
+
+    const q = albumQuery.trim().toLowerCase();
+    const list = COUNTRIES.filter(c => {
+      if (albumRegion === "Unlocked" && !unlockedSet.has(c.ioc)) return false;
+      if (albumRegion !== "All" && albumRegion !== "Unlocked" && c.region !== albumRegion) return false;
+      if (q) {
+        return c.name.toLowerCase().includes(q) ||
+               c.capital.toLowerCase().includes(q) ||
+               c.ioc.toLowerCase().includes(q);
+      }
+      return true;
+    });
+
+    const grid = document.getElementById("passport-grid");
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="panel-3d" style="grid-column:span 3;text-align:center;color:var(--text-muted);font-size:0.85rem;">No matching nations found. Play any mode to unlock stamps!</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(c => {
+      const isUnlocked = unlockedSet.has(c.ioc);
+      if (isUnlocked) {
+        const iso = c.iso2.toLowerCase();
+        return `
+          <button class="stamp-card unlocked" data-ioc="${escapeHtml(c.ioc)}">
+            <div class="stamp-mini-flag">
+              <img src="https://flagcdn.com/w320/${iso}.png" alt="${escapeHtml(c.name)}" loading="lazy"
+                data-svg="https://flagcdn.com/${iso}.svg" data-ioc="${escapeHtml(c.ioc)}" data-reg="${escapeHtml(c.region)}"
+                onerror="window.__flagFallback(this)">
+              <div class="flag-sheen"></div>
+            </div>
+            <div class="stamp-name">${escapeHtml(c.name)}</div>
+            <div class="stamp-ioc">${escapeHtml(c.ioc)}</div>
+          </button>`;
+      }
+      return `
+        <button class="stamp-card locked" data-ioc="${escapeHtml(c.ioc)}">
+          <div class="stamp-locked-ico">🔒</div>
+          <div class="stamp-name">${escapeHtml(c.name)}</div>
+          <div class="stamp-ioc">${escapeHtml(c.ioc)}</div>
+        </button>`;
+    }).join("");
+
+    grid.querySelectorAll(".stamp-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        SFX.click();
+        const c = COUNTRIES.find(x => x.ioc === btn.dataset.ioc);
+        if (!c) return;
+        openPassportModal(c, unlockedSet.has(c.ioc));
+      });
+    });
+  }
+
+  function openPassportModal(c, isUnlocked) {
+    const body = document.getElementById("passport-modal-body");
+    if (!isUnlocked) {
+      body.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:2.4rem;">🔒</div>
+          <div class="summary-title" style="margin-top:6px;">${escapeHtml(c.name)}</div>
+          <div class="summary-sub" style="margin:6px 0 16px;">${escapeHtml(c.region)} • IOC ${escapeHtml(c.ioc)}<br>Answer this nation correctly in any game mode to emboss its metallic stamp!</div>
+          <button id="btn-close-pp" class="btn-3d-secondary">Close</button>
+        </div>`;
+    } else {
+      body.innerHTML = `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          ${buildFlagMarkup(c, "small")}
+          <div style="text-align:center;">
+            <div class="summary-title" style="margin:0;">${escapeHtml(c.name)}</div>
+            <div class="capital-hero-region">${escapeHtml(c.region)} • IOC ${escapeHtml(c.ioc)} • ★ STAMP UNLOCKED</div>
+          </div>
+          <div class="fact-grid" style="width:100%;">
+            <div class="fact-item"><div class="fact-k">Capital</div><div class="fact-v">${escapeHtml(c.capital)}</div></div>
+            <div class="fact-item"><div class="fact-k">Population</div><div class="fact-v">${escapeHtml(c.population)}</div></div>
+            <div class="fact-item"><div class="fact-k">Total Area</div><div class="fact-v">${escapeHtml(c.area)}</div></div>
+            <div class="fact-item"><div class="fact-k">Nominal GDP</div><div class="fact-v">${escapeHtml(c.gdp)}</div></div>
+            <div class="fact-item wide"><div class="fact-k">Olympic Record</div><div class="fact-v">${escapeHtml(c.olympicMedals)}</div></div>
+            <div class="fact-item wide"><div class="fact-k">National Symbol</div><div class="fact-v">${escapeHtml(c.nationalSymbol)}</div></div>
+          </div>
+          <button id="btn-close-pp" class="btn-3d-primary">Close Stamp</button>
+        </div>`;
+    }
+    document.getElementById("modal-passport").classList.add("open");
+    document.getElementById("btn-close-pp").addEventListener("click", () => {
+      SFX.click();
+      document.getElementById("modal-passport").classList.remove("open");
+    });
+  }
+
+  // ==================== INTERACTIVE 3D TILT ON FLAG CARD ====================
+  const stage3d = document.querySelector(".stage-3d");
+  if (stage3d) {
+    stage3d.addEventListener("pointermove", e => {
+      const card = document.getElementById("flip-card");
+      if (!card || card.classList.contains("flipped")) return;
+      const rect = stage3d.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      card.style.transform = `rotateY(${nx * 10}deg) rotateX(${-ny * 8}deg)`;
+    });
+    stage3d.addEventListener("pointerleave", () => {
+      const card = document.getElementById("flip-card");
+      if (!card || card.classList.contains("flipped")) return;
+      card.style.transform = "";
+    });
+  }
+
+  // ==================== EVENT LISTENERS ====================
+  // Splash dismissal
+  const splash = document.getElementById("splash-screen");
+  let splashDone = false;
+  function hideSplash() {
+    if (splashDone) return;
+    splashDone = true;
+    splash.classList.add("fade-out");
+    setTimeout(() => splash.classList.add("hidden"), 560);
+  }
+  splash.addEventListener("click", hideSplash);
+  setTimeout(hideSplash, 1650);
+
+  // Header controls
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    store.sound = !store.sound;
+    saveStore();
+    syncHomeStats();
+    syncSettingsUI();
+    if (store.sound) SFX.click();
+  });
+
+  btnHomeTop.addEventListener("click", () => {
+    SFX.click();
+    game = null;
+    switchView("home");
+  });
+
+  // Bottom navigation
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      SFX.click();
+      switchView(btn.dataset.view);
+    });
+  });
+
+  // Sub-mode selector
+  document.querySelectorAll("#submode-selector .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      SFX.click();
+      store.subMode = btn.dataset.sub;
+      saveStore();
+      syncHomeStats();
+    });
+  });
+
+  // Difficulty selectors (Home + Settings)
+  document.querySelectorAll("#diff-selector .seg-btn, #set-diff-selector .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      SFX.click();
+      store.difficulty = btn.dataset.diff;
+      saveStore();
+      syncHomeStats();
+    });
+  });
+
+  // Mode launch buttons
+  document.querySelectorAll(".mode-card").forEach(card => {
+    card.addEventListener("click", () => startGame(card.dataset.mode));
+  });
+
+  // Next buttons
+  document.getElementById("btn-next-q").addEventListener("click", () => {
+    SFX.click();
+    document.getElementById("flip-card").style.transform = "";
+    nextRound();
+  });
+  document.getElementById("btn-next-hl").addEventListener("click", () => {
+    SFX.click();
+    nextRound();
+  });
+
+  // Higher or Lower cards
+  document.getElementById("hl-card-0").addEventListener("click", () => handleHLChoice(0));
+  document.getElementById("hl-card-1").addEventListener("click", () => handleHLChoice(1));
+
+  // Summary modal buttons
+  document.getElementById("btn-sum-replay").addEventListener("click", () => {
+    document.getElementById("modal-summary").classList.remove("open");
+    if (game) startGame(game.mode);
+  });
+  document.getElementById("btn-sum-home").addEventListener("click", () => {
+    SFX.click();
+    document.getElementById("modal-summary").classList.remove("open");
+    game = null;
+    switchView("home");
+  });
+
+  // Album search & filter
+  document.getElementById("album-search").addEventListener("input", e => {
+    albumQuery = e.target.value;
+    renderAlbum();
+  });
+  document.querySelectorAll("#album-region-chips .filter-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      SFX.click();
+      albumRegion = chip.dataset.reg;
+      document.querySelectorAll("#album-region-chips .filter-chip").forEach(c =>
+        c.classList.toggle("active", c.dataset.reg === albumRegion)
+      );
+      renderAlbum();
+    });
+  });
+
+  // Settings toggles & reset
+  document.getElementById("set-sound-toggle").addEventListener("click", () => {
+    store.sound = !store.sound;
+    saveStore();
+    syncSettingsUI();
+    if (store.sound) SFX.click();
+  });
+  document.getElementById("set-bg-toggle").addEventListener("click", () => {
+    SFX.click();
+    store.bgMotion = !store.bgMotion;
+    saveStore();
+    syncSettingsUI();
+  });
+
+  document.getElementById("btn-reset-ask").addEventListener("click", () => {
+    SFX.click();
+    document.getElementById("modal-reset").classList.add("open");
+  });
+  document.getElementById("btn-reset-cancel").addEventListener("click", () => {
+    SFX.click();
+    document.getElementById("modal-reset").classList.remove("open");
+  });
+  document.getElementById("btn-reset-confirm").addEventListener("click", () => {
+    SFX.error();
+    store = { ...DEFAULT_STORE };
+    unlockedSet = new Set();
+    saveStore();
+    document.getElementById("modal-reset").classList.remove("open");
+    syncSettingsUI();
+    showToast("Progress Reset");
+  });
+
+  // Close modals on backdrop tap
+  ["modal-passport", "modal-reset"].forEach(id => {
+    document.getElementById(id).addEventListener("click", e => {
+      if (e.target.id === id) e.target.classList.remove("open");
+    });
+  });
+
+  // Initial sync
+  syncHomeStats();
+})();
+</script>
+</body>
+</html>
