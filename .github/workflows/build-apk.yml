@@ -23,19 +23,49 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Download All Flags for Offline Mode
+        run: |
+          mkdir -p www/flags
+          git clone --depth 1 https://github.com/hampusborgos/country-flags.git temp-flags
+          cp temp-flags/png250px/*.png www/flags/
+          cp temp-flags/svg/*.svg www/flags/
+          rm -rf temp-flags
+          cd www/flags
+          for f in *.png *.svg; do
+            upper=$(echo "$f" | tr '[:lower:]' '[:upper:]' | sed 's/\.PNG$/.png/; s/\.SVG$/.svg/')
+            if [ "$f" != "$upper" ]; then cp "$f" "$upper"; fi
+          done
+
+      - name: Auto-Fix Offline Flag Links in HTML
+        run: |
+          node -e '
+          const fs = require("fs");
+          let html = fs.readFileSync("www/index.html", "utf8");
+          html = html.replace(/https?:\/\/flagcdn\.com\/[a-zA-Z0-9_-]+\//g, "flags/");
+          html = html.replace(/https?:\/\/flagcdn\.com\//g, "flags/");
+          html = html.replace(/https?:\/\/flagpedia\.net\/data\/flags\/[a-zA-Z0-9_-]+\//g, "flags/");
+          fs.writeFileSync("www/index.html", html, "utf8");
+          '
+
       - name: Initialize Capacitor & Add Android
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets sharp
           npx cap init "World Flag Master" "com.usman.worldflagmaster" --web-dir www
           npx cap add android
           npx cap sync android
 
-      - name: Generate Custom App Icon
+      - name: Auto-Find & Generate Custom App Icon
         run: |
           mkdir -p assets
-          if [ -f "icon.png" ]; then cp icon.png assets/icon.png; fi
-          npx capacitor-assets generate --android
+          IMG=$(find . -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) | head -n 1)
+          echo "Found logo file: $IMG"
+          if [ -n "$IMG" ]; then
+            node -e "const sharp = require('sharp'); sharp(process.argv[1]).resize(1024, 1024).png().toFile('assets/icon.png').then(() => console.log('Icon ready'));" "$IMG"
+            npx capacitor-assets generate --android
+          else
+            echo "WARNING: No image found in main repo folder!"
+          fi
 
       - name: Build Debug APK
         working-directory: android
