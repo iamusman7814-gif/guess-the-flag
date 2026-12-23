@@ -26,15 +26,23 @@ jobs:
       - name: Download All Flags for Offline Mode
         run: |
           mkdir -p www/flags
-          git clone --depth 1 https://github.com/hampusborgos/country-flags.git temp-flags
-          cp temp-flags/png250px/*.png www/flags/
-          cp temp-flags/svg/*.svg www/flags/
           rm -rf temp-flags
-          cd www/flags
-          for f in *.png *.svg; do
-            upper=$(echo "$f" | tr '[:lower:]' '[:upper:]' | sed 's/\.PNG$/.png/; s/\.SVG$/.svg/')
-            if [ "$f" != "$upper" ]; then cp "$f" "$upper"; fi
-          done
+          git clone --depth 1 https://github.com/hampusborgos/country-flags.git temp-flags || true
+          find temp-flags -type f \( -iname "*.png" -o -iname "*.svg" \) -exec cp {} www/flags/ \; 2>/dev/null || true
+          if [ -z "$(ls -A www/flags 2>/dev/null)" ]; then
+            git clone --depth 1 https://github.com/lipis/flag-icons.git temp-flags2 || true
+            find temp-flags2/flags -type f -iname "*.svg" -exec cp {} www/flags/ \; 2>/dev/null || true
+          fi
+          ls -la www/flags | head -n 30
+          rm -rf temp-flags temp-flags2
+          (
+            cd www/flags
+            for f in *.png *.svg; do
+              [ -e "$f" ] || continue
+              upper=$(echo "$f" | tr '[:lower:]' '[:upper:]' | sed 's/\.PNG$/.png/; s/\.SVG$/.svg/')
+              if [ "$f" != "$upper" ]; then cp "$f" "$upper" 2>/dev/null || true; fi
+            done
+          )
 
       - name: Auto-Fix Offline Flag Links in HTML
         run: |
